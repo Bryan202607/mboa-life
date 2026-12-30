@@ -1,6 +1,7 @@
 extends SceneTree
 
 const GameStateScript = preload("res://scripts/systems/game_state.gd")
+const DialogueFxScript = preload("res://scripts/systems/dialogue_fx.gd")
 
 var echecs: int = 0
 
@@ -11,6 +12,7 @@ func _init() -> void:
 
 func _executer() -> void:
 	_test_ivresse()
+	_test_dialogue_fx()
 	_test_wallet()
 	_test_chaleur_et_stress()
 	_test_temps()
@@ -39,6 +41,14 @@ func _test_ivresse() -> void:
 	_verifier(state.ivresse.palier() == 5, "Palier KO")
 	state.ivresse.reveiller()
 	_verifier(not state.ivresse.est_ko() and state.ivresse.gueule_bois > 0.0, "Réveil avec gueule de bois")
+
+
+func _test_dialogue_fx() -> void:
+	var texte: String = "Bonjour, comment vas-tu ?"
+	_verifier(DialogueFxScript.deformer(texte, 2) == texte, "Dialogue intact au palier Bavard")
+	_verifier(DialogueFxScript.deformer(texte, 3) != texte, "Dialogue déformé au palier Arrogant")
+	_verifier(DialogueFxScript.deformer(texte, 4).ends_with("..."), "Dialogue titubant avec points de suspension")
+	_verifier(DialogueFxScript.deformer(texte, 5) == "...", "Dialogue KO réduit à un trou noir")
 
 
 func _test_wallet() -> void:

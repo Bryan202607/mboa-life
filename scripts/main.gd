@@ -1,6 +1,7 @@
 extends Node2D
 
 const GameStateScript = preload("res://scripts/systems/game_state.gd")
+const DialogueFxScript = preload("res://scripts/systems/dialogue_fx.gd")
 
 @onready var world: Variant = $World
 @onready var player: Variant = $Player
@@ -192,6 +193,7 @@ func _menu_lieu(location: Dictionary, options: Array) -> void:
 	var pnj: String = _texte_pnj(str(location["id"]))
 	if pnj != "":
 		texte += "\n\n" + pnj
+	texte = DialogueFxScript.deformer(texte, state.ivresse.palier())
 	hud.afficher_dialogue(str(location["nom"]), texte, options)
 
 
@@ -586,6 +588,7 @@ func _verifier_fin() -> void:
 
 
 func _resultat(titre: String, texte: String) -> void:
+	texte = DialogueFxScript.deformer(texte, state.ivresse.palier())
 	hud.afficher_dialogue(titre, texte, [
 		{"id": "retour_lieu", "label": "Continuer"},
 		{"id": "fermer", "label": "Fermer"}

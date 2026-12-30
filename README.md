@@ -23,6 +23,7 @@ godot --path .
 
 - 7 lieux : maison, marché central, bureau, maquis, carrefour, gare routière et barrage.
 - 3 PNJ avec dialogues et secrets révélés au palier **Bavard**.
+- Dialogues déformés aux paliers **Arrogant**, **Titubant** et **gueule de bois**.
 - 5 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car et entraide de quartier.
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
@@ -56,3 +57,5 @@ docs/preview.png          Aperçu conceptuel du quartier
 ## Aperçu
 
 ![Aperçu conceptuel du quartier MBOA LIFE](docs/preview.png)
+
+![Aperçu du système d’ivresse et des dialogues déformés](docs/preview-ivresse.png)
