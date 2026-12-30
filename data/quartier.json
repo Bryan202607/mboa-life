@@ -62,6 +62,20 @@
       "description": "Fétiches mystérieux, buffs de chance et arnaques possibles.",
       "position": [800, 330],
       "couleur": [0.55, 0.45, 0.35]
+    },
+    {
+      "id": "mairie",
+      "nom": "Mairie",
+      "description": "Mariages express, dossiers et cérémonies rapides.",
+      "position": [120, 330],
+      "couleur": [0.75, 0.75, 0.75]
+    },
+    {
+      "id": "coiffeur",
+      "nom": "Salon de Coiffure",
+      "description": "Petits boulots, coiffure et relations de quartier.",
+      "position": [500, 330],
+      "couleur": [0.95, 0.55, 0.65]
     }
   ]
 }

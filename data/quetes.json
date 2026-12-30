@@ -48,6 +48,20 @@
       "description": "Achète un fétiche au marabout et découvre s’il apporte de la chance ou s’il s’agit d’une arnaque.",
       "lieu": "marabout",
       "recompense": "Buff de chance ou arnaque"
+    },
+    {
+      "id": "mariage",
+      "titre": "Mariage express",
+      "description": "Paie la cérémonie à la mairie, invite la famille et choisis le ton de la fête.",
+      "lieu": "mairie",
+      "recompense": "Réputation familiale ou stress"
+    },
+    {
+      "id": "coiffure",
+      "titre": "Petit boulot de coiffure",
+      "description": "Travaille au salon de coiffure pour gagner un petit salaire et rencontrer le quartier.",
+      "lieu": "coiffeur",
+      "recompense": "Petits gains et relations de quartier"
     }
   ]
 }

@@ -21,6 +21,7 @@ func _executer() -> void:
 	_test_reunion_famille()
 	_test_papiers_et_transport()
 	_test_foi_et_marabout()
+	_test_ceremonies_et_coiffure()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -201,6 +202,28 @@ func _test_foi_et_marabout() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.derniere_eglise_jour == 2, "Sauvegarde de l’église")
+
+
+func _test_ceremonies_et_coiffure() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "mariage", "titre": "Mariage"}, {"id": "coiffure", "titre": "Coiffure"}])
+	state.quetes.demarrer("mariage")
+	var resultat: Dictionary = state.mariage_express("sobre")
+	_verifier(resultat["ok"] and state.wallet.solde == 14000 and state.reputation.famille == 5 and state.stress.niveau == 15 and state.quetes.statut("mariage") == "TERMINÉE", "Mariage sobre")
+	resultat = state.mariage_express("fete")
+	_verifier(not resultat["ok"], "Cérémonie unique par jour")
+	state.jour = 2
+	resultat = state.mariage_express("fete")
+	_verifier(resultat["ok"] and state.wallet.solde == 12000 and state.reputation.famille == 15 and state.stress.niveau == 25, "Grande fête le jour suivant")
+	state.quetes.demarrer("coiffure")
+	resultat = state.travailler_coiffure()
+	_verifier(resultat["ok"] and state.wallet.solde == 13500 and state.stress.niveau == 35 and state.reputation.quartier == 10 and state.quetes.statut("coiffure") == "TERMINÉE", "Journée de coiffure")
+	resultat = state.travailler_coiffure()
+	_verifier(not resultat["ok"], "Coiffure unique par jour")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_ceremonie_jour == 2 and recharge.derniere_coiffure_jour == 2, "Sauvegarde cérémonies et coiffure")
 
 
 func _test_chaleur_et_stress() -> void:

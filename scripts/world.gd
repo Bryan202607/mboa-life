@@ -28,10 +28,10 @@ func _draw() -> void:
 		var pos := Vector2(float(pos_data[0]), float(pos_data[1]))
 		var c_data: Array = location["couleur"]
 		var couleur := Color(float(c_data[0]), float(c_data[1]), float(c_data[2]))
-		var rect := Rect2(pos - Vector2(85, 35), Vector2(170, 70))
+		var rect := Rect2(pos - Vector2(75, 35), Vector2(150, 70))
 		draw_rect(rect, couleur)
 		draw_rect(rect, Color.WHITE, false, 2.0)
-		draw_string(ThemeDB.fallback_font, pos + Vector2(-85, 50), str(location["nom"]), HORIZONTAL_ALIGNMENT_CENTER, 170, 14, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, pos + Vector2(-75, 50), str(location["nom"]), HORIZONTAL_ALIGNMENT_CENTER, 150, 14, Color.WHITE)
 
 	if delestage:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0.01, 0.01, 0.05, 0.55))

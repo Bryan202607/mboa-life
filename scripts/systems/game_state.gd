@@ -38,6 +38,8 @@ var tontine_contributions: int = 0
 var derniere_reunion_jour: int = 0
 var papiers_en_regle: bool = false
 var derniere_eglise_jour: int = 0
+var derniere_ceremonie_jour: int = 0
+var derniere_coiffure_jour: int = 0
 
 
 func _init() -> void:
@@ -272,6 +274,61 @@ func acheter_fetiche() -> Dictionary:
 	return {"ok": false, "message": "Arnaque : fétiche sans effet. 1 000 FCFA perdus."}
 
 
+func mariage_express(choix: String) -> Dictionary:
+	if derniere_ceremonie_jour == jour:
+		return {"ok": false, "message": "Tu as déjà organisé une cérémonie aujourd’hui."}
+	var cout: int = 0
+	match choix:
+		"sobre":
+			cout = 1000
+		"fete":
+			cout = 2000
+		"diaspora":
+			cout = 3000
+		_:
+			return {"ok": false, "message": "Formule de mariage inconnue."}
+	if wallet.solde < cout:
+		return {"ok": false, "message": "Solde insuffisant pour cette cérémonie."}
+	wallet.solde -= cout
+	var message: String = ""
+	match choix:
+		"sobre":
+			reputation.ajuster("famille", 5)
+			stress.reduire(5)
+			message = "Mariage sobre : 1 000 FCFA, famille +5, stress -5."
+		"fete":
+			reputation.ajuster("famille", 10)
+			reputation.ajuster("quartier", 5)
+			stress.ajouter(10)
+			message = "Grande fête : 2 000 FCFA, famille +10, quartier +5, stress +10."
+		"diaspora":
+			reputation.ajuster("famille", 15)
+			stress.ajouter(15)
+			message = "Cérémonie diaspora : 3 000 FCFA, famille +15, stress +15."
+	derniere_ceremonie_jour = jour
+	if quetes.est_active("mariage"):
+		quetes.completer("mariage")
+	journal.append("Mariage express : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": true, "message": message}
+
+
+func travailler_coiffure() -> Dictionary:
+	if derniere_coiffure_jour == jour:
+		return {"ok": false, "message": "Tu as déjà travaillé au salon aujourd’hui."}
+	wallet.crediter(1500)
+	stress.ajouter(10)
+	reputation.ajuster("quartier", 5)
+	derniere_coiffure_jour = jour
+	if quetes.est_active("coiffure"):
+		quetes.completer("coiffure")
+	journal.append("Journée de coiffure")
+	message_emise.emit("Journée de coiffure : +1 500 FCFA, stress +10, quartier +5.")
+	changed.emit()
+	return {"ok": true, "message": "Journée de coiffure : +1 500 FCFA, stress +10, quartier +5."}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -305,7 +362,9 @@ func exporter() -> Dictionary:
 		"radio": radio.exporter(),
 		"derniere_reunion_jour": derniere_reunion_jour,
 		"papiers_en_regle": papiers_en_regle,
-		"derniere_eglise_jour": derniere_eglise_jour
+		"derniere_eglise_jour": derniere_eglise_jour,
+		"derniere_ceremonie_jour": derniere_ceremonie_jour,
+		"derniere_coiffure_jour": derniere_coiffure_jour
 	}
 
 
@@ -337,4 +396,6 @@ func importer(data: Dictionary) -> void:
 	derniere_reunion_jour = int(data.get("derniere_reunion_jour", 0))
 	papiers_en_regle = bool(data.get("papiers_en_regle", false))
 	derniere_eglise_jour = int(data.get("derniere_eglise_jour", 0))
+	derniere_ceremonie_jour = int(data.get("derniere_ceremonie_jour", 0))
+	derniere_coiffure_jour = int(data.get("derniere_coiffure_jour", 0))
 	changed.emit()

@@ -193,6 +193,10 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 			_menu_eglise()
 		"marabout":
 			_menu_marabout()
+		"mairie":
+			_menu_mairie()
+		"coiffeur":
+			_menu_coiffeur()
 
 
 func _menu_lieu(location: Dictionary, options: Array) -> void:
@@ -344,6 +348,26 @@ func _menu_marabout() -> void:
 	_menu_lieu(lieu_courant, options)
 
 
+func _menu_mairie() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("mariage") and not state.quetes.terminees.has("mariage"):
+		options.append({"id": "mairie_demarrer", "label": "Démarrer : mariage express"})
+	options.append({"id": "mairie_sobre", "label": "Mariage sobre (1 000 FCFA)"})
+	options.append({"id": "mairie_fete", "label": "Grande fête (2 000 FCFA)"})
+	options.append({"id": "mairie_diaspora", "label": "Cérémonie diaspora (3 000 FCFA)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_coiffeur() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("coiffure") and not state.quetes.terminees.has("coiffure"):
+		options.append({"id": "coiffeur_demarrer", "label": "Démarrer : petit boulot de coiffure"})
+	options.append({"id": "coiffeur_travailler", "label": "Travailler une journée (+1 500 FCFA)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
 func _menu_voyage() -> void:
 	_menu_lieu(lieu_courant, [
 		{"id": "voyage_maison", "label": "Maison — 1 000 FCFA, 60 min"},
@@ -477,6 +501,18 @@ func _sur_choix(id: String) -> void:
 			_demarrer_quete("fetiche")
 		"marabout_fetiche":
 			_acheter_fetiche()
+		"mairie_demarrer":
+			_demarrer_quete("mariage")
+		"mairie_sobre":
+			_mariage("sobre")
+		"mairie_fete":
+			_mariage("fete")
+		"mairie_diaspora":
+			_mariage("diaspora")
+		"coiffeur_demarrer":
+			_demarrer_quete("coiffure")
+		"coiffeur_travailler":
+			_travailler_coiffure()
 
 
 func _demarrer_quete(id: String) -> void:
@@ -703,6 +739,16 @@ func _avancer_braquage() -> void:
 			state.reputation.ajuster("quartier", -5)
 			state.notifier()
 			_resultat("Recel", "Butin recouper. La légende du quartier grandit.")
+
+
+func _mariage(choix: String) -> void:
+	var resultat: Dictionary = state.mariage_express(choix)
+	_resultat("Mairie", str(resultat["message"]))
+
+
+func _travailler_coiffure() -> void:
+	var resultat: Dictionary = state.travailler_coiffure()
+	_resultat("Salon de Coiffure", str(resultat["message"]))
 
 
 func _assister_reveil(don: bool) -> void:

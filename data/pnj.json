@@ -39,6 +39,22 @@
       "lieu": "marabout",
       "salut": "Un fétiche pour ta chance, mais pas pour ta poche.",
       "secret": "Certains fétiches sont de simples arnaques."
+    },
+    {
+      "id": "mairesse",
+      "nom": "Mairesse A",
+      "role": "officier d’état civil",
+      "lieu": "mairie",
+      "salut": "Mariage express ou dossier qui traîne.",
+      "secret": "Les cérémonies sont plus rapides quand les frais sont réglés."
+    },
+    {
+      "id": "coiffeur_j",
+      "nom": "Coiffeur J",
+      "role": "coiffeur",
+      "lieu": "coiffeur",
+      "salut": "Coupe rapide, petit boulot pour les potes.",
+      "secret": "Les pourboires font baisser le stress."
     }
   ]
 }
