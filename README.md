@@ -28,6 +28,7 @@ godot --path .
 - 5 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car et entraide de quartier.
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Transferts Mobile Money avec frais, coupures réseau et arnaques simulées.
+- Tontine rotative avec cotisations et gain, plus crédit boutique avec dette et remboursements.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
 - Délestage, nuit et pluie qui réduisent la vitesse du joueur.
 - Sauvegarde locale dans `user://mboa_save.json`.
@@ -75,6 +76,7 @@ docs/preview.png          Aperçu conceptuel du quartier
 docs/preview-ivresse.png  Aperçu du système d’ivresse
 docs/preview-shader.png   Aperçu de la vignette d’ivresse
 docs/preview-momo.png     Aperçu du Mobile Money
+docs/preview-tontine.png  Aperçu de la tontine et du crédit boutique
 ```
 
 ## Aperçu
@@ -86,3 +88,5 @@ docs/preview-momo.png     Aperçu du Mobile Money
 ![Aperçu de la vignette visuelle d’ivresse](docs/preview-shader.png)
 
 ![Aperçu du Mobile Money](docs/preview-momo.png)
+
+![Aperçu de la tontine et du crédit boutique](docs/preview-tontine.png)

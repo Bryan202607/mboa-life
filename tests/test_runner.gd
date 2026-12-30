@@ -16,6 +16,7 @@ func _executer() -> void:
 	_test_dialogue_fx()
 	_test_wallet()
 	_test_mobile_money()
+	_test_tontine_et_credit()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -82,6 +83,28 @@ func _test_mobile_money() -> void:
 	var avant: int = state.wallet.solde
 	resultat = state.simuler_arnaque_mobile()
 	_verifier(not resultat["ok"] and state.wallet.solde == avant - 1000, "Arnaque MoMo simulée")
+
+
+func _test_tontine_et_credit() -> void:
+	var state = GameStateScript.new()
+	var resultat: Dictionary = state.cotiser_tontine()
+	_verifier(not resultat["ok"], "Cotisation refusée sans tontine")
+	resultat = state.rejoindre_tontine()
+	_verifier(resultat["ok"] and state.tontine_active, "Tontine rejointe")
+	state.cotiser_tontine()
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.tontine_active and recharge.tontine_contributions == 1, "Sauvegarde de la tontine")
+	state.cotiser_tontine()
+	resultat = state.cotiser_tontine()
+	_verifier(resultat["ok"] and not state.tontine_active and state.wallet.solde == 16500, "Tontine terminée avec gain")
+	resultat = state.acheter_a_credit("Riz", 1000)
+	_verifier(resultat["ok"] and state.wallet.dette_boutique == 1000 and state.inventaire.has("Riz"), "Achat à crédit")
+	resultat = state.rembourser_boutique(1000)
+	_verifier(resultat["ok"] and state.wallet.dette_boutique == 0, "Remboursement boutique")
+	resultat = state.rembourser_boutique(1000)
+	_verifier(not resultat["ok"], "Remboursement sans dette refusé")
 
 
 func _test_chaleur_et_stress() -> void:

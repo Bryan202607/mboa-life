@@ -214,6 +214,7 @@ func _menu_maison() -> void:
 		{"id": "maison_sauvegarder", "label": "Sauvegarder"},
 		{"id": "maison_charger", "label": "Charger la sauvegarde"},
 		{"id": "maison_momo", "label": "Mobile Money"},
+		{"id": "maison_tontine", "label": "Tontine du quartier"},
 		{"id": "maison_solidarite", "label": "Aider un voisin (entraide)"},
 		{"id": "fermer", "label": "Fermer"}
 	]
@@ -230,11 +231,21 @@ func _menu_momo() -> void:
 	])
 
 
+func _menu_tontine() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "tontine_rejoindre", "label": "Rejoindre la tontine"},
+		{"id": "tontine_cotiser", "label": "Cotiser 1 000 FCFA"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
 func _menu_marche() -> void:
 	var options: Array = []
 	if not state.quetes.est_active("poisson") and not state.quetes.terminees.has("poisson"):
 		options.append({"id": "marche_demarrer_poisson", "label": "Démarrer : le poisson du marché"})
 	options.append({"id": "marche_acheter", "label": "Acheter un poisson braisé"})
+	options.append({"id": "marche_credit_riz", "label": "Acheter du riz à crédit (1 000 FCFA)"})
+	options.append({"id": "marche_remboursement", "label": "Rembourser la boutiquière (1 000 FCFA)"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
 
@@ -308,6 +319,12 @@ func _sur_choix(id: String) -> void:
 			_solidarite()
 		"maison_momo":
 			_menu_momo()
+		"maison_tontine":
+			_menu_tontine()
+		"tontine_rejoindre":
+			_rejoindre_tontine()
+		"tontine_cotiser":
+			_cotiser_tontine()
 		"momo_famille":
 			_transfert_famille()
 		"momo_arnaque":
@@ -326,6 +343,10 @@ func _sur_choix(id: String) -> void:
 			_demarrer_quete("poisson")
 		"marche_acheter":
 			_acheter_poisson()
+		"marche_credit_riz":
+			_acheter_riz_credit()
+		"marche_remboursement":
+			_rembourser_boutique()
 		"bureau_demarrer_stage":
 			_demarrer_quete("stage")
 		"bureau_avancer_stage":
@@ -366,6 +387,26 @@ func _demarrer_quete(id: String) -> void:
 
 func _definition_quete(id: String) -> Dictionary:
 	return state.quetes.definitions.get(id, {})
+
+
+func _rejoindre_tontine() -> void:
+	var resultat: Dictionary = state.rejoindre_tontine()
+	_resultat("Tontine", str(resultat["message"]))
+
+
+func _cotiser_tontine() -> void:
+	var resultat: Dictionary = state.cotiser_tontine()
+	_resultat("Tontine", str(resultat["message"]))
+
+
+func _acheter_riz_credit() -> void:
+	var resultat: Dictionary = state.acheter_a_credit("Riz", 1000)
+	_resultat("Boutique", str(resultat["message"]))
+
+
+func _rembourser_boutique() -> void:
+	var resultat: Dictionary = state.rembourser_boutique(1000)
+	_resultat("Boutique", str(resultat["message"]))
 
 
 func _transfert_famille() -> void:

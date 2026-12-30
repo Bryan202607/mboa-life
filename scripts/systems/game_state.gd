@@ -12,6 +12,9 @@ const QueteManagerScript = preload("res://scripts/systems/quete_manager.gd")
 
 const FRAIS_MOMO: int = 100
 const PERTE_ARNAQUE: int = 1000
+const COTISATION_TONTINE: int = 1000
+const GAINS_TONTINE: int = 4500
+const TONTINE_ETAPES: int = 3
 
 var ivresse
 var wallet
@@ -27,6 +30,8 @@ var inflation: float = 1.0
 var journal: Array = []
 var rumeurs: Array = []
 var inventaire: Array = []
+var tontine_active: bool = false
+var tontine_contributions: int = 0
 
 
 func _init() -> void:
@@ -100,6 +105,63 @@ func simuler_arnaque_mobile() -> Dictionary:
 	return {"ok": false, "message": "Message suspect : %d FCFA perdus. Ne partage jamais ton code." % PERTE_ARNAQUE}
 
 
+func rejoindre_tontine() -> Dictionary:
+	if tontine_active:
+		return {"ok": false, "message": "Tu es déjà dans la tontine."}
+	tontine_active = true
+	tontine_contributions = 0
+	message_emise.emit("Tontine rejointe. Cotise 3 fois pour recevoir 4 500 FCFA.")
+	changed.emit()
+	return {"ok": true, "message": "Tontine rejointe. Cotise 3 fois pour recevoir 4 500 FCFA."}
+
+
+func cotiser_tontine() -> Dictionary:
+	if not tontine_active:
+		return {"ok": false, "message": "Rejoins d’abord la tontine."}
+	if wallet.solde < COTISATION_TONTINE:
+		return {"ok": false, "message": "Solde insuffisant pour la cotisation."}
+	wallet.solde -= COTISATION_TONTINE
+	tontine_contributions += 1
+	if tontine_contributions >= TONTINE_ETAPES:
+		wallet.crediter(GAINS_TONTINE)
+		tontine_active = false
+		tontine_contributions = 0
+		reputation.ajuster("quartier", 5)
+		journal.append("Tontine terminée")
+		message_emise.emit("Tontine terminée : %d FCFA reçus." % GAINS_TONTINE)
+		changed.emit()
+		return {"ok": true, "message": "Tontine terminée : %d FCFA reçus." % GAINS_TONTINE}
+	journal.append("Cotisation tontine")
+	message_emise.emit("Cotisation %d/%d." % [tontine_contributions, TONTINE_ETAPES])
+	changed.emit()
+	return {"ok": true, "message": "Cotisation %d/%d enregistrée." % [tontine_contributions, TONTINE_ETAPES]}
+
+
+func acheter_a_credit(produit: String, montant: int) -> Dictionary:
+	if montant <= 0:
+		return {"ok": false, "message": "Montant de crédit invalide."}
+	wallet.dette_boutique += montant
+	inventaire.append(produit)
+	journal.append("Crédit boutique : " + produit)
+	message_emise.emit("Acheté à crédit : %s. Dette : %d FCFA." % [produit, wallet.dette_boutique])
+	changed.emit()
+	return {"ok": true, "message": "%s obtenu à crédit. Dette boutique : %d FCFA." % [produit, wallet.dette_boutique]}
+
+
+func rembourser_boutique(montant: int) -> Dictionary:
+	if wallet.dette_boutique <= 0:
+		return {"ok": false, "message": "Aucune dette à rembourser chez la boutiquière."}
+	var paiement: int = mini(montant, wallet.dette_boutique)
+	if montant <= 0 or wallet.solde < paiement:
+		return {"ok": false, "message": "Solde insuffisant pour le remboursement."}
+	wallet.solde -= paiement
+	wallet.dette_boutique -= paiement
+	journal.append("Remboursement boutique")
+	message_emise.emit("Remboursement de %d FCFA. Dette restante : %d FCFA." % [paiement, wallet.dette_boutique])
+	changed.emit()
+	return {"ok": true, "message": "Remboursement de %d FCFA. Dette restante : %d FCFA." % [paiement, wallet.dette_boutique]}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -127,7 +189,9 @@ func exporter() -> Dictionary:
 		"quetes": quetes.exporter(),
 		"journal": journal.duplicate(),
 		"rumeurs": rumeurs.duplicate(),
-		"inventaire": inventaire.duplicate()
+		"inventaire": inventaire.duplicate(),
+		"tontine_active": tontine_active,
+		"tontine_contributions": tontine_contributions
 	}
 
 
@@ -153,4 +217,6 @@ func importer(data: Dictionary) -> void:
 	journal = data.get("journal", []).duplicate()
 	rumeurs = data.get("rumeurs", []).duplicate()
 	inventaire = data.get("inventaire", []).duplicate()
+	tontine_active = bool(data.get("tontine_active", false))
+	tontine_contributions = int(data.get("tontine_contributions", 0))
 	changed.emit()
