@@ -41,17 +41,21 @@ godot --headless --path . --script res://tests/test_runner.gd
 
 La CI GitHub Actions exécute l’import Godot, la validation JSON et les tests.
 
-## Builds PC
+## Builds PC et Android debug
 
-Avec les templates d’export Godot 4.3 installés :
+Avec les templates d’export Godot 4.3, Java 21 et le SDK Android debug installés :
 
 ```bash
-mkdir -p build/linux build/windows
+mkdir -p build/linux build/windows build/android
 godot --headless --path . --export-release "Linux" build/linux/mboa-life.x86_64
 godot --headless --path . --export-release "Windows Desktop" build/windows/mboa-life.exe
+godot --headless --path . --export-debug "Android" build/android/mboa-life.apk
+apksigner verify --verbose build/android/mboa-life.apk
 ```
 
-La CI produit aussi `mboa-life-linux.zip` et `mboa-life-windows.zip` dans les artifacts du workflow.
+L’APK Android utilise le keystore de debug standard. Aucun keystore de release n’est inclus et aucune publication n’est effectuée.
+
+La CI produit les artifacts `mboa-life-pc` et `mboa-life-android`, avec les archives ZIP correspondantes.
 
 ## Structure
 
@@ -64,7 +68,7 @@ scripts/hud.gd            Interface et dialogues
 scripts/systems/          Machines à états et gestion des quêtes
 data/                     Contenus JSON
 tests/test_runner.gd      Tests automatisés
-export_presets.cfg        Presets Linux et Windows
+export_presets.cfg        Presets Linux, Windows et Android debug
 shaders/ivresse.gdshader  Shader de vignette d’ivresse
 docs/preview.png          Aperçu conceptuel du quartier
 docs/preview-ivresse.png  Aperçu du système d’ivresse
