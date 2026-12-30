@@ -68,6 +68,7 @@ jobs:
           python3 -m json.tool data/pnj.json > /dev/null
           python3 -m json.tool data/items.json > /dev/null
           python3 -m json.tool data/quetes.json > /dev/null
+          python3 -m json.tool data/radio.json > /dev/null
       - name: Exécuter les tests
         run: godot --headless --path . --script res://tests/test_runner.gd
       - name: Builder Linux

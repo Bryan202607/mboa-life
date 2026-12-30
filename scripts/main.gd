@@ -58,6 +58,8 @@ func _charger_donnees() -> void:
 	items = _lire_json("res://data/items.json").get("items", {})
 	var quetes_data: Dictionary = _lire_json("res://data/quetes.json")
 	state.quetes.setup(quetes_data.get("quetes", []))
+	var radio_data: Dictionary = _lire_json("res://data/radio.json")
+	state.radio.setup(radio_data.get("stations", []))
 
 
 func _lire_json(chemin: String):
@@ -215,6 +217,7 @@ func _menu_maison() -> void:
 		{"id": "maison_charger", "label": "Charger la sauvegarde"},
 		{"id": "maison_momo", "label": "Mobile Money"},
 		{"id": "maison_tontine", "label": "Tontine du quartier"},
+		{"id": "maison_radio", "label": "Radio FM locale"},
 		{"id": "maison_solidarite", "label": "Aider un voisin (entraide)"},
 		{"id": "fermer", "label": "Fermer"}
 	]
@@ -235,6 +238,20 @@ func _menu_tontine() -> void:
 	_menu_lieu(lieu_courant, [
 		{"id": "tontine_rejoindre", "label": "Rejoindre la tontine"},
 		{"id": "tontine_cotiser", "label": "Cotiser 1 000 FCFA"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
+func _menu_radio() -> void:
+	var station: Dictionary = state.radio.station_courante()
+	var programme: Dictionary = state.radio.programme_courant(state.heure)
+	if station.is_empty() or programme.is_empty():
+		hud.afficher_message("Radio FM indisponible.")
+		return
+	var texte: String = "%s\n%s\n\n%s" % [station["nom"], programme["titre"], programme["texte"]]
+	hud.afficher_dialogue("Radio FM locale", texte, [
+		{"id": "radio_ecouter", "label": "Écouter le programme"},
+		{"id": "radio_changer", "label": "Changer de station"},
 		{"id": "fermer", "label": "Fermer"}
 	])
 
@@ -321,6 +338,12 @@ func _sur_choix(id: String) -> void:
 			_menu_momo()
 		"maison_tontine":
 			_menu_tontine()
+		"maison_radio":
+			_menu_radio()
+		"radio_ecouter":
+			_ecouter_radio()
+		"radio_changer":
+			_changer_radio()
 		"tontine_rejoindre":
 			_rejoindre_tontine()
 		"tontine_cotiser":
@@ -387,6 +410,20 @@ func _demarrer_quete(id: String) -> void:
 
 func _definition_quete(id: String) -> Dictionary:
 	return state.quetes.definitions.get(id, {})
+
+
+func _ecouter_radio() -> void:
+	var station: Dictionary = state.radio.station_courante()
+	var programme: Dictionary = state.radio.programme_courant(state.heure)
+	if station.is_empty() or programme.is_empty():
+		return
+	_resultat("Radio FM — " + str(station["nom"]), str(programme["texte"]))
+
+
+func _changer_radio() -> void:
+	state.radio.changer_station()
+	state.notifier()
+	_menu_radio()
 
 
 func _rejoindre_tontine() -> void:

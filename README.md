@@ -29,6 +29,7 @@ godot --path .
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Transferts Mobile Money avec frais, coupures réseau et arnaques simulées.
 - Tontine rotative avec cotisations et gain, plus crédit boutique avec dette et remboursements.
+- Radio FM locale avec deux stations, programmes selon l’heure et changement de station sauvegardé.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
 - Délestage, nuit et pluie qui réduisent la vitesse du joueur.
 - Sauvegarde locale dans `user://mboa_save.json`.
@@ -77,6 +78,7 @@ docs/preview-ivresse.png  Aperçu du système d’ivresse
 docs/preview-shader.png   Aperçu de la vignette d’ivresse
 docs/preview-momo.png     Aperçu du Mobile Money
 docs/preview-tontine.png  Aperçu de la tontine et du crédit boutique
+docs/preview-radio.png    Aperçu de la radio FM locale
 ```
 
 ## Aperçu
@@ -90,3 +92,5 @@ docs/preview-tontine.png  Aperçu de la tontine et du crédit boutique
 ![Aperçu du Mobile Money](docs/preview-momo.png)
 
 ![Aperçu de la tontine et du crédit boutique](docs/preview-tontine.png)
+
+![Aperçu de la radio FM locale](docs/preview-radio.png)

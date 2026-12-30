@@ -17,6 +17,7 @@ func _executer() -> void:
 	_test_wallet()
 	_test_mobile_money()
 	_test_tontine_et_credit()
+	_test_radio()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -105,6 +106,36 @@ func _test_tontine_et_credit() -> void:
 	_verifier(resultat["ok"] and state.wallet.dette_boutique == 0, "Remboursement boutique")
 	resultat = state.rembourser_boutique(1000)
 	_verifier(not resultat["ok"], "Remboursement sans dette refusé")
+
+
+func _test_radio() -> void:
+	var state = GameStateScript.new()
+	var stations: Array = [
+		{
+			"nom": "FM Test",
+			"programmes": [
+				{"debut": 6, "fin": 12, "titre": "Matin", "texte": "Matin"},
+				{"debut": 22, "fin": 6, "titre": "Nuit", "texte": "Nuit"}
+			]
+		},
+		{
+			"nom": "FM Deux",
+			"programmes": [
+				{"debut": 0, "fin": 24, "titre": "Tout le jour", "texte": "Tout le jour"}
+			]
+		}
+	]
+	state.radio.setup(stations)
+	_verifier(state.radio.station_courante()["nom"] == "FM Test", "Station radio initiale")
+	_verifier(state.radio.programme_courant(8)["titre"] == "Matin", "Programme du matin")
+	_verifier(state.radio.programme_courant(23)["titre"] == "Nuit", "Programme de nuit")
+	state.radio.changer_station()
+	_verifier(state.radio.station_courante()["nom"] == "FM Deux", "Changement de station radio")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.radio.setup(stations)
+	recharge.importer(data)
+	_verifier(recharge.radio.station_courante()["nom"] == "FM Deux", "Sauvegarde de la station radio")
 
 
 func _test_chaleur_et_stress() -> void:

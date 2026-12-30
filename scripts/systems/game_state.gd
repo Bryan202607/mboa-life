@@ -9,6 +9,7 @@ const ReputationScript = preload("res://scripts/systems/reputation.gd")
 const ChaleurScript = preload("res://scripts/systems/chaleur.gd")
 const StressScript = preload("res://scripts/systems/stress.gd")
 const QueteManagerScript = preload("res://scripts/systems/quete_manager.gd")
+const RadioScript = preload("res://scripts/systems/radio.gd")
 
 const FRAIS_MOMO: int = 100
 const PERTE_ARNAQUE: int = 1000
@@ -22,6 +23,7 @@ var reputation
 var chaleur
 var stress
 var quetes
+var radio
 
 var jour: int = 1
 var heure: int = 8
@@ -41,6 +43,7 @@ func _init() -> void:
 	chaleur = ChaleurScript.new()
 	stress = StressScript.new()
 	quetes = QueteManagerScript.new()
+	radio = RadioScript.new()
 
 
 func avancer_temps(minutes: int) -> void:
@@ -191,7 +194,8 @@ func exporter() -> Dictionary:
 		"rumeurs": rumeurs.duplicate(),
 		"inventaire": inventaire.duplicate(),
 		"tontine_active": tontine_active,
-		"tontine_contributions": tontine_contributions
+		"tontine_contributions": tontine_contributions,
+		"radio": radio.exporter()
 	}
 
 
@@ -219,4 +223,5 @@ func importer(data: Dictionary) -> void:
 	inventaire = data.get("inventaire", []).duplicate()
 	tontine_active = bool(data.get("tontine_active", false))
 	tontine_contributions = int(data.get("tontine_contributions", 0))
+	radio.importer(data.get("radio", {}))
 	changed.emit()
