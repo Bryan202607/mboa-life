@@ -40,6 +40,18 @@ godot --headless --path . --script res://tests/test_runner.gd
 
 La CI GitHub Actions exécute l’import Godot, la validation JSON et les tests.
 
+## Builds PC
+
+Avec les templates d’export Godot 4.3 installés :
+
+```bash
+mkdir -p build/linux build/windows
+godot --headless --path . --export-release "Linux" build/linux/mboa-life.x86_64
+godot --headless --path . --export-release "Windows Desktop" build/windows/mboa-life.exe
+```
+
+La CI produit aussi `mboa-life-linux.zip` et `mboa-life-windows.zip` dans les artifacts du workflow.
+
 ## Structure
 
 ```text
@@ -51,7 +63,9 @@ scripts/hud.gd            Interface et dialogues
 scripts/systems/          Machines à états et gestion des quêtes
 data/                     Contenus JSON
 tests/test_runner.gd      Tests automatisés
+export_presets.cfg        Presets Linux et Windows
 docs/preview.png          Aperçu conceptuel du quartier
+docs/preview-ivresse.png  Aperçu du système d’ivresse
 ```
 
 ## Aperçu

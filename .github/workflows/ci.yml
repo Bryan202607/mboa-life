@@ -15,6 +15,11 @@ jobs:
           unzip -o /tmp/godot.zip -d /tmp/godot
           ln -sf /tmp/godot/Godot_v4.3-stable_linux.x86_64 /tmp/godot/godot
           echo "/tmp/godot" >> "$GITHUB_PATH"
+      - name: Installer les templates d’export
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -L --fail --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot-templates.tpz
+          unzip -j -o /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates/4.3.stable"
       - name: Importer le projet
         run: godot --headless --path . --editor --import
       - name: Valider les fichiers JSON
@@ -25,3 +30,26 @@ jobs:
           python3 -m json.tool data/quetes.json > /dev/null
       - name: Exécuter les tests
         run: godot --headless --path . --script res://tests/test_runner.gd
+      - name: Builder Linux
+        run: |
+          mkdir -p build/linux
+          godot --headless --path . --export-release "Linux" build/linux/mboa-life.x86_64
+      - name: Builder Windows
+        run: |
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/mboa-life.exe
+      - name: Smoke test Linux
+        run: ./build/linux/mboa-life.x86_64 --headless --quit-after 30
+      - name: Archiver les builds PC
+        run: |
+          python3 - <<'PY'
+          import shutil
+          shutil.make_archive('build/mboa-life-linux', 'zip', 'build/linux')
+          shutil.make_archive('build/mboa-life-windows', 'zip', 'build/windows')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mboa-life-pc
+          path: |
+            build/mboa-life-linux.zip
+            build/mboa-life-windows.zip
