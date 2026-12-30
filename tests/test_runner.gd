@@ -19,6 +19,7 @@ func _executer() -> void:
 	_test_tontine_et_credit()
 	_test_radio()
 	_test_reunion_famille()
+	_test_papiers_et_transport()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -155,6 +156,25 @@ func _test_reunion_famille() -> void:
 	var autre = GameStateScript.new()
 	resultat = autre.reunion_famille("inconnu")
 	_verifier(not resultat["ok"], "Posture de réunion inconnue")
+
+
+func _test_papiers_et_transport() -> void:
+	var state = GameStateScript.new()
+	var resultat: Dictionary = state.montrer_papiers()
+	_verifier(not resultat["ok"], "Papiers non en règle refusés")
+	state.obtenir_papiers()
+	state.chaleur.ajouter(30)
+	resultat = state.montrer_papiers()
+	_verifier(resultat["ok"] and state.chaleur.points == 20, "Papiers en règle réduisent la chaleur")
+	resultat = state.voyager(1000, 60)
+	_verifier(resultat["ok"] and state.wallet.solde == 14000 and state.heure == 9, "Transport taxi payé")
+	var solde: int = state.wallet.solde
+	resultat = state.voyager(20000, 60)
+	_verifier(not resultat["ok"] and state.wallet.solde == solde, "Transport refusé si solde insuffisant")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.papiers_en_regle, "Sauvegarde des papiers")
 
 
 func _test_chaleur_et_stress() -> void:

@@ -36,6 +36,7 @@ var inventaire: Array = []
 var tontine_active: bool = false
 var tontine_contributions: int = 0
 var derniere_reunion_jour: int = 0
+var papiers_en_regle: bool = false
 
 
 func _init() -> void:
@@ -197,6 +198,35 @@ func reunion_famille(choix: String) -> Dictionary:
 	return {"ok": true, "message": message}
 
 
+func obtenir_papiers() -> void:
+	papiers_en_regle = true
+	journal.append("Papiers en règle obtenus")
+	message_emise.emit("Papiers en règle obtenus.")
+	changed.emit()
+
+
+func montrer_papiers() -> Dictionary:
+	if not papiers_en_regle:
+		return {"ok": false, "message": "Papiers non en règle. Négocier ou fuir."}
+	chaleur.apaiser(10)
+	reputation.ajuster("police", 5)
+	message_emise.emit("Papiers acceptés. Chaleur réduite.")
+	changed.emit()
+	return {"ok": true, "message": "Papiers acceptés. Chaleur : %s." % chaleur.statut()}
+
+
+func voyager(cout: int, minutes: int) -> Dictionary:
+	if cout < 0 or minutes <= 0:
+		return {"ok": false, "message": "Trajet invalide."}
+	if not wallet.debiter(cout):
+		return {"ok": false, "message": "Solde insuffisant pour le transport."}
+	avancer_temps(minutes)
+	journal.append("Trajet en taxi jaune partagé")
+	message_emise.emit("Trajet en taxi jaune partagé : %d FCFA, %d min." % [cout, minutes])
+	changed.emit()
+	return {"ok": true, "message": "Trajet en taxi jaune partagé : %d FCFA, %d min." % [cout, minutes]}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -228,7 +258,8 @@ func exporter() -> Dictionary:
 		"tontine_active": tontine_active,
 		"tontine_contributions": tontine_contributions,
 		"radio": radio.exporter(),
-		"derniere_reunion_jour": derniere_reunion_jour
+		"derniere_reunion_jour": derniere_reunion_jour,
+		"papiers_en_regle": papiers_en_regle
 	}
 
 
@@ -258,4 +289,5 @@ func importer(data: Dictionary) -> void:
 	tontine_contributions = int(data.get("tontine_contributions", 0))
 	radio.importer(data.get("radio", {}))
 	derniere_reunion_jour = int(data.get("derniere_reunion_jour", 0))
+	papiers_en_regle = bool(data.get("papiers_en_regle", false))
 	changed.emit()

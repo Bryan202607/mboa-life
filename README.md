@@ -31,6 +31,7 @@ godot --path .
 - Tontine rotative avec cotisations et gain, plus crédit boutique avec dette et remboursements.
 - Radio FM locale avec deux stations, programmes selon l’heure et changement de station sauvegardé.
 - Réunions familiales avec trois postures, effets sur la réputation et le stress, une fois par jour.
+- Papiers en règle obtenus après le stage, contrôle au barrage et transports en taxi jaune partagé payant.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
 - Délestage, nuit et pluie qui réduisent la vitesse du joueur.
 - Sauvegarde locale dans `user://mboa_save.json`.
@@ -81,6 +82,7 @@ docs/preview-momo.png     Aperçu du Mobile Money
 docs/preview-tontine.png  Aperçu de la tontine et du crédit boutique
 docs/preview-radio.png    Aperçu de la radio FM locale
 docs/preview-reunion.png  Aperçu des réunions familiales
+docs/preview-final.png    Aperçu final du MVP
 ```
 
 ## Aperçu
@@ -98,3 +100,10 @@ docs/preview-reunion.png  Aperçu des réunions familiales
 ![Aperçu de la radio FM locale](docs/preview-radio.png)
 
 ![Aperçu des réunions familiales](docs/preview-reunion.png)
+
+![Aperçu final du MVP MBOA LIFE](docs/preview-final.png)
+
+## Limites du MVP
+
+- Pas de multijoueur, publicités/IAP, doublage professionnel ou textures HD.
+- Le `.aab` de release signé nécessite des secrets GitHub ; seul l’APK Android debug est produit.

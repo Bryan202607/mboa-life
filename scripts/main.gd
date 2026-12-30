@@ -316,12 +316,25 @@ func _menu_gare() -> void:
 		options.append({"id": "gare_demarrer_braquage", "label": "Démarrer : le coup du car de ligne"})
 	elif state.quetes.est_active("braquage"):
 		options.append({"id": "gare_avancer_braquage", "label": "Avancer le coup"})
+	options.append({"id": "gare_voyager", "label": "Voyager en taxi jaune partagé"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
 
 
+func _menu_voyage() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "voyage_maison", "label": "Maison — 1 000 FCFA, 60 min"},
+		{"id": "voyage_marche", "label": "Marché — 1 000 FCFA, 60 min"},
+		{"id": "voyage_maquis", "label": "Maquis — 1 500 FCFA, 90 min"},
+		{"id": "voyage_carrefour", "label": "Carrefour — 1 000 FCFA, 60 min"},
+		{"id": "voyage_barrage", "label": "Barrage — 1 500 FCFA, 90 min"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
 func _menu_barrage() -> void:
 	_menu_lieu(lieu_courant, [
+		{"id": "barrage_papiers", "label": "Montrer les papiers"},
 		{"id": "barrage_negocier", "label": "Négocier un billet de motivation (2 000 FCFA)"},
 		{"id": "barrage_fuir", "label": "Fuir le barrage"},
 		{"id": "fermer", "label": "Fermer"}
@@ -413,6 +426,20 @@ func _sur_choix(id: String) -> void:
 			_demarrer_quete("braquage")
 		"gare_avancer_braquage":
 			_avancer_braquage()
+		"gare_voyager":
+			_menu_voyage()
+		"voyage_maison":
+			_voyager("maison", 1000, 60)
+		"voyage_marche":
+			_voyager("marche", 1000, 60)
+		"voyage_maquis":
+			_voyager("maquis", 1500, 90)
+		"voyage_carrefour":
+			_voyager("carrefour", 1000, 60)
+		"voyage_barrage":
+			_voyager("barrage", 1500, 90)
+		"barrage_papiers":
+			_montrer_papiers()
 		"barrage_negocier":
 			_negocier_barrage()
 		"barrage_fuir":
@@ -613,6 +640,7 @@ func _avancer_stage() -> void:
 			state.gagner(5000, "Salaire de stage")
 			state.quetes.completer("stage")
 			state.reputation.ajuster("famille", 5)
+			state.obtenir_papiers()
 			state.notifier()
 			_resultat("Stage terminé", "5 000 FCFA reçus en retard. Pression familiale toujours présente.")
 
@@ -642,6 +670,19 @@ func _avancer_braquage() -> void:
 			state.reputation.ajuster("quartier", -5)
 			state.notifier()
 			_resultat("Recel", "Butin recouper. La légende du quartier grandit.")
+
+
+func _montrer_papiers() -> void:
+	var resultat: Dictionary = state.montrer_papiers()
+	_resultat("Barrage", str(resultat["message"]))
+
+
+func _voyager(destination: String, cout: int, minutes: int) -> void:
+	var resultat: Dictionary = state.voyager(cout, minutes)
+	if resultat["ok"]:
+		player.position = _position_lieu(destination)
+		_actualiser_ambiance()
+	_resultat("Transport", str(resultat["message"]))
 
 
 func _negocier_barrage() -> void:
