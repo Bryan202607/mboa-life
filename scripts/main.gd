@@ -1,0 +1,592 @@
+extends Node2D
+
+const GameStateScript = preload("res://scripts/systems/game_state.gd")
+
+@onready var world: Variant = $World
+@onready var player: Variant = $Player
+@onready var hud: Variant = $HUD
+
+var state: Variant
+var locations: Array = []
+var pnjs: Array = []
+var items: Dictionary = {}
+var lieu_courant: Dictionary = {}
+var blackout_en_cours: bool = false
+var fin_active: bool = false
+var temps_accumule: float = 0.0
+
+
+func _ready() -> void:
+	_configurer_entrees()
+	state = GameStateScript.new()
+	state.changed.connect(_rafraichir)
+	state.message_emise.connect(_sur_message)
+	_charger_donnees()
+	world.setup(locations)
+	hud.choix_demande.connect(_sur_choix)
+	player.position = _position_lieu("maison") + Vector2(0, 80)
+	_actualiser_ambiance()
+	_rafraichir()
+	hud.afficher_message("WASD/flèches : bouger • E : interagir • tactile : joystick en bas à gauche")
+	_ouvrir_lieu(_lieu_par_id("maison"))
+
+
+func _configurer_entrees() -> void:
+	_ajouter_action("move_left", [KEY_A, KEY_LEFT])
+	_ajouter_action("move_right", [KEY_D, KEY_RIGHT])
+	_ajouter_action("move_up", [KEY_W, KEY_UP])
+	_ajouter_action("move_down", [KEY_S, KEY_DOWN])
+	_ajouter_action("interagir", [KEY_E, KEY_ENTER])
+	_ajouter_action("fermer", [KEY_ESCAPE])
+
+
+func _ajouter_action(nom: String, touches: Array) -> void:
+	if not InputMap.has_action(nom):
+		InputMap.add_action(nom)
+	for touche in touches:
+		var event := InputEventKey.new()
+		event.physical_keycode = touche
+		InputMap.action_add_event(nom, event)
+
+
+func _charger_donnees() -> void:
+	var quartier: Dictionary = _lire_json("res://data/quartier.json")
+	locations = quartier.get("lieux", [])
+	var personnes: Dictionary = _lire_json("res://data/pnj.json")
+	pnjs = personnes.get("pnjs", [])
+	items = _lire_json("res://data/items.json").get("items", {})
+	var quetes_data: Dictionary = _lire_json("res://data/quetes.json")
+	state.quetes.setup(quetes_data.get("quetes", []))
+
+
+func _lire_json(chemin: String):
+	var fichier := FileAccess.open(chemin, FileAccess.READ)
+	if fichier == null:
+		push_error("Impossible de lire " + chemin)
+		return {}
+	var data: Variant = JSON.parse_string(fichier.get_as_text())
+	if typeof(data) != TYPE_DICTIONARY:
+		push_error("JSON invalide : " + chemin)
+		return {}
+	return data
+
+
+func _process(delta: float) -> void:
+	if fin_active:
+		return
+	temps_accumule += delta
+	if temps_accumule < 1.5:
+		return
+	temps_accumule = 0.0
+	state.avancer_temps(1)
+	_actualiser_ambiance()
+	if state.ivresse.est_ko() and not blackout_en_cours:
+		_gerer_blackout()
+	_verifier_fin()
+
+
+func _actualiser_ambiance() -> void:
+	var h: int = state.heure
+	var n: bool = h >= 18 or h < 6
+	var d: bool = (h >= 18 and h < 20) or h >= 22 or h < 2
+	var p: bool = state.jour % 3 == 0
+	world.set_ambiance(n, d, p)
+	player.multiplicateur = 0.75 if p else 1.0
+	match state.ivresse.palier():
+		1:
+			player.couleur = Color("#ffd166")
+		2:
+			player.couleur = Color("#f4a261")
+		3:
+			player.couleur = Color("#e76f51")
+		4:
+			player.couleur = Color("#ef476f")
+		5:
+			player.couleur = Color("#9d4edd")
+		6:
+			player.couleur = Color("#8d99ae")
+		_:
+			player.couleur = Color("#ffd166")
+
+
+func _rafraichir() -> void:
+	var momo: String = "OK" if state.wallet.reseau_connecte else "COUPÉ"
+	var texte: String = "Jour %d • %02d:%02d • %d FCFA • MoMo %s\n%s • Stress %s • Chaleur %s • Inflation ×%.2f" % [
+		state.jour,
+		state.heure,
+		state.minute,
+		state.wallet.solde,
+		momo,
+		state.ivresse.palier_nom(),
+		state.stress.statut(),
+		state.chaleur.statut(),
+		state.inflation
+	]
+	hud.mettre_a_jour(texte, state.quetes.texte_resume())
+
+
+func _sur_message(texte: String) -> void:
+	hud.afficher_message(texte)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interagir") and not hud.dialogue_visible():
+		_interagir_proche()
+	elif event.is_action_pressed("fermer") and hud.dialogue_visible():
+		hud.fermer_dialogue()
+
+
+func _position_lieu(id: String) -> Vector2:
+	for location in locations:
+		if location["id"] == id:
+			var pos: Array = location["position"]
+			return Vector2(float(pos[0]), float(pos[1]))
+	return Vector2.ZERO
+
+
+func _lieu_par_id(id: String):
+	for location in locations:
+		if location["id"] == id:
+			return location
+	return {}
+
+
+func _interagir_proche() -> void:
+	var plus_proche: Dictionary = {}
+	var distance_min: float = 110.0
+	for location in locations:
+		var distance: float = player.position.distance_to(_position_lieu(location["id"]))
+		if distance < distance_min:
+			distance_min = distance
+			plus_proche = location
+	if plus_proche.is_empty():
+		hud.afficher_message("Approche d’un lieu puis appuie sur E.")
+		return
+	_ouvrir_lieu(plus_proche)
+
+
+func _ouvrir_lieu(location: Dictionary) -> void:
+	if location.is_empty():
+		hud.fermer_dialogue()
+		return
+	lieu_courant = location
+	match str(location["id"]):
+		"maison":
+			_menu_maison()
+		"marche":
+			_menu_marche()
+		"bureau":
+			_menu_bureau()
+		"maquis":
+			_menu_maquis()
+		"carrefour":
+			_menu_carrefour()
+		"gare":
+			_menu_gare()
+		"barrage":
+			_menu_barrage()
+
+
+func _menu_lieu(location: Dictionary, options: Array) -> void:
+	var texte: String = str(location.get("description", ""))
+	var pnj: String = _texte_pnj(str(location["id"]))
+	if pnj != "":
+		texte += "\n\n" + pnj
+	hud.afficher_dialogue(str(location["nom"]), texte, options)
+
+
+func _texte_pnj(lieu_id: String) -> String:
+	for pnj in pnjs:
+		if pnj["lieu"] == lieu_id:
+			var texte: String = "%s (%s) : %s" % [pnj["nom"], pnj["role"], pnj["salut"]]
+			if state.ivresse.palier() >= 2:
+				texte += "\nSecret bavard : " + str(pnj["secret"])
+			return texte
+	return ""
+
+
+func _menu_maison() -> void:
+	var options: Array = [
+		{"id": "maison_reposer", "label": "Se reposer 8 h"},
+		{"id": "maison_sauvegarder", "label": "Sauvegarder"},
+		{"id": "maison_charger", "label": "Charger la sauvegarde"},
+		{"id": "maison_solidarite", "label": "Aider un voisin (entraide)"},
+		{"id": "fermer", "label": "Fermer"}
+	]
+	if state.wallet.solde >= 100000:
+		options.insert(3, {"id": "maison_choisir_fin", "label": "Faire le point sur ta vie"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_marche() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("poisson") and not state.quetes.terminees.has("poisson"):
+		options.append({"id": "marche_demarrer_poisson", "label": "Démarrer : le poisson du marché"})
+	options.append({"id": "marche_acheter", "label": "Acheter un poisson braisé"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_bureau() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("stage") and not state.quetes.terminees.has("stage"):
+		options.append({"id": "bureau_demarrer_stage", "label": "Postuler au stage (CV + entretien)"})
+	elif state.quetes.est_active("stage"):
+		options.append({"id": "bureau_avancer_stage", "label": "Avancer le stage"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_maquis() -> void:
+	var options: Array = [
+		{"id": "maquis_boire_biere", "label": "Boire une bière locale"},
+		{"id": "maquis_boire_vin", "label": "Boire du vin de palme"},
+		{"id": "maquis_boire_frelate", "label": "Boire un alcool frelaté"},
+		{"id": "fermer", "label": "Fermer"}
+	]
+	if not state.quetes.est_active("maquis") and not state.quetes.terminees.has("maquis"):
+		options.insert(0, {"id": "maquis_demarrer", "label": "Démarrer : la tournée qui dérape"})
+	elif state.quetes.est_active("maquis") and int(state.quetes.etapes["maquis"]) >= 4:
+		options.insert(0, {"id": "maquis_embrouille", "label": "Gérer l’embrouille"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_carrefour() -> void:
+	var options: Array = []
+	if state.inventaire.has("poisson"):
+		options.append({"id": "carrefour_vendre", "label": "Revendre le poisson braisé"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_gare() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("braquage") and not state.quetes.terminees.has("braquage"):
+		options.append({"id": "gare_demarrer_braquage", "label": "Démarrer : le coup du car de ligne"})
+	elif state.quetes.est_active("braquage"):
+		options.append({"id": "gare_avancer_braquage", "label": "Avancer le coup"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_barrage() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "barrage_negocier", "label": "Négocier un billet de motivation (2 000 FCFA)"},
+		{"id": "barrage_fuir", "label": "Fuir le barrage"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
+func _sur_choix(id: String) -> void:
+	match id:
+		"fermer":
+			hud.fermer_dialogue()
+		"retour_lieu":
+			if lieu_courant.is_empty():
+				hud.fermer_dialogue()
+			else:
+				_ouvrir_lieu(lieu_courant)
+		"maison_reposer":
+			_reposer()
+		"maison_sauvegarder":
+			_sauvegarder()
+		"maison_charger":
+			_charger()
+		"maison_solidarite":
+			_solidarite()
+		"maison_choisir_fin":
+			_menu_fin()
+		"fin_noteable":
+			_afficher_fin("Fin — Grand notable corrompu", "Tu as intégré le système. Riche, influent, mais les potes du quartier ne répondent plus.")
+		"fin_entrepreneur":
+			_afficher_fin("Fin — Entrepreneur respecté", "Ton commerce tient debout. Le quartier te respecte et tu as gardé tes valeurs.")
+		"fin_cavale":
+			_afficher_fin("Fin — Légende en cavale", "Le grand coup a fait de toi une légende, mais tu vis libre et recherché.")
+		"fin_exil":
+			_afficher_fin("Fin — Disparaître en exil", "Tu as assez pour partir vers la diaspora. Une fin mélancolique, mais libératrice.")
+		"marche_demarrer_poisson":
+			_demarrer_quete("poisson")
+		"marche_acheter":
+			_acheter_poisson()
+		"bureau_demarrer_stage":
+			_demarrer_quete("stage")
+		"bureau_avancer_stage":
+			_avancer_stage()
+		"maquis_demarrer":
+			_demarrer_quete("maquis")
+		"maquis_boire_biere":
+			_boire("biere")
+		"maquis_boire_vin":
+			_boire("vin")
+		"maquis_boire_frelate":
+			_boire("frelate")
+		"maquis_embrouille":
+			_menu_embrouille()
+		"embrouille_calmer":
+			_calmer_embrouille()
+		"embrouille_escalader":
+			_escalader_embrouille()
+		"carrefour_vendre":
+			_vendre_poisson()
+		"gare_demarrer_braquage":
+			_demarrer_quete("braquage")
+		"gare_avancer_braquage":
+			_avancer_braquage()
+		"barrage_negocier":
+			_negocier_barrage()
+		"barrage_fuir":
+			_fuir_barrage()
+
+
+func _demarrer_quete(id: String) -> void:
+	if state.quetes.demarrer(id):
+		var definition: Dictionary = state.quetes.definitions.get(id, {})
+		_resultat("Quête démarrée", str(definition.get("description", "")))
+	else:
+		_resultat("Quête", "Cette quête est déjà active ou terminée.")
+
+
+func _definition_quete(id: String) -> Dictionary:
+	return state.quetes.definitions.get(id, {})
+
+
+func _reposer() -> void:
+	state.avancer_temps(480)
+	state.stress.reduire(25)
+	state.ivresse.gueule_bois = maxf(0.0, state.ivresse.gueule_bois - 20.0)
+	state.notifier()
+	_resultat("Repos", "Tu as dormi 8 h. Le quartier continue sans toi.")
+
+
+func _solidarite() -> void:
+	if state.quetes.terminees.has("solidarite"):
+		_resultat("Entraide", "Tu as déjà participé à l’entraide de quartier.")
+		return
+	if not state.quetes.est_active("solidarite"):
+		state.quetes.demarrer("solidarite")
+	state.avancer_temps(120)
+	state.stress.reduire(20)
+	state.reputation.ajuster("quartier", 10)
+	state.quetes.completer("solidarite")
+	state.notifier()
+	_resultat("Entraide de quartier", "Tu as aidé un voisin. Stress réduit et solidarité renforcée.")
+
+
+func _acheter_poisson() -> void:
+	var prix: int = int(2000.0 * state.inflation)
+	if state.depenser(prix, "Poisson braisé"):
+		state.inventaire.append("poisson")
+		state.notifier()
+		_resultat("Marché", "Poisson braisé acheté pour %d FCFA." % prix)
+	else:
+		_resultat("Marché", "Pas assez d’argent pour le poisson.")
+
+
+func _vendre_poisson() -> void:
+	if not state.inventaire.has("poisson"):
+		_resultat("Carrefour", "Tu n’as pas de poisson à revendre.")
+		return
+	state.inventaire.erase("poisson")
+	var prix: int = int(4500.0 * state.inflation)
+	state.gagner(prix, "Revente du poisson braisé")
+	if state.quetes.est_active("poisson"):
+		state.quetes.completer("poisson")
+		state.reputation.ajuster("quartier", 5)
+		state.notifier()
+		_resultat("Coup de débrouille", "Quête terminée : poisson revendu %d FCFA. Réputation de finaud." % prix)
+	else:
+		_resultat("Carrefour", "Poisson revendu %d FCFA." % prix)
+
+
+func _boire(item_id: String) -> void:
+	var item: Dictionary = items.get(item_id, {})
+	if item.is_empty():
+		return
+	var prix: int = int(float(item["prix"]) * state.inflation)
+	if not state.depenser(prix, str(item["nom"])):
+		_resultat("Maquis", "Pas assez d’argent pour cette boisson.")
+		return
+	state.boire(float(item["alcool"]), item_id == "frelate")
+	if state.quetes.est_active("maquis") and int(state.quetes.etapes["maquis"]) < 4:
+		state.quetes.avancer("maquis")
+		state.notifier()
+	if state.ivresse.est_ko():
+		_gerer_blackout()
+	else:
+		_resultat("Maquis", "%s bue. Palier : %s" % [item["nom"], state.ivresse.palier_nom()])
+
+
+func _menu_embrouille() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "embrouille_calmer", "label": "Calmer l’embrouille"},
+		{"id": "embrouille_escalader", "label": "Escalader"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
+func _calmer_embrouille() -> void:
+	state.quetes.completer("maquis")
+	state.reputation.ajuster("quartier", 5)
+	state.stress.reduire(10)
+	state.notifier()
+	_resultat("Embrouille calmée", "La tournée continue. Le quartier te voit comme un médiateur.")
+
+
+func _escalader_embrouille() -> void:
+	state.quetes.completer("maquis")
+	state.notifier()
+	if state.ivresse.palier() >= 4:
+		_gerer_blackout()
+	else:
+		state.reputation.ajuster("quartier", 2)
+		state.notifier()
+		_resultat("Embrouille", "Tu escalades, mais tu restes debout. Le comptoir retient ta sortie.")
+
+
+func _gerer_blackout() -> void:
+	if blackout_en_cours:
+		return
+	blackout_en_cours = true
+	state.avancer_temps(120)
+	var perdu: int = mini(2000, state.wallet.solde)
+	state.wallet.solde -= perdu
+	state.reputation.ajuster("quartier", -10)
+	state.chaleur.ajouter(10)
+	state.rumeurs.append("Jour %d : vol et bagarre au maquis." % state.jour)
+	if state.journal.size() > 2:
+		state.journal = state.journal.slice(0, state.journal.size() - 2)
+	player.position = _position_lieu("maquis")
+	state.ivresse.reveiller()
+	state.notifier()
+	blackout_en_cours = false
+	_resultat("Trou noir", "Tu te réveilles au maquis, gueule de bois. %d FCFA disparus. Une rumeur court dans le quartier." % perdu)
+
+
+func _avancer_stage() -> void:
+	if not state.quetes.est_active("stage"):
+		_resultat("Stage", "Quête non active.")
+		return
+	var etape: int = int(state.quetes.etapes["stage"])
+	match etape:
+		1:
+			state.avancer_temps(480)
+			state.quetes.avancer("stage")
+			state.stress.ajouter(10)
+			state.notifier()
+			_resultat("Stage", "Journée non payée. Le dossier traîne.")
+		2:
+			state.avancer_temps(480)
+			state.quetes.avancer("stage")
+			state.notifier()
+			_resultat("Entretien", "Ton CV passe. Dernière étape : le salaire.")
+		_:
+			state.gagner(5000, "Salaire de stage")
+			state.quetes.completer("stage")
+			state.reputation.ajuster("famille", 5)
+			state.notifier()
+			_resultat("Stage terminé", "5 000 FCFA reçus en retard. Pression familiale toujours présente.")
+
+
+func _avancer_braquage() -> void:
+	if not state.quetes.est_active("braquage"):
+		_resultat("Coup du car", "Quête non active.")
+		return
+	var etape: int = int(state.quetes.etapes["braquage"])
+	match etape:
+		1:
+			state.avancer_temps(60)
+			state.quetes.avancer("braquage")
+			state.notifier()
+			_resultat("Repérage", "Horaires et itinéraire notés.")
+		2:
+			if state.chaleur.points >= 70:
+				_resultat("Casse annulée", "Trop de chaleur policière. Abandon pour ne pas finir en prison.")
+			else:
+				state.gagner(20000, "Butin du car de ligne")
+				state.chaleur.ajouter(50)
+				state.quetes.avancer("braquage")
+				state.notifier()
+				_resultat("Casse", "20 000 FCFA de butin. Chaleur : %s" % state.chaleur.statut())
+		_:
+			state.quetes.completer("braquage")
+			state.reputation.ajuster("quartier", -5)
+			state.notifier()
+			_resultat("Recel", "Butin recouper. La légende du quartier grandit.")
+
+
+func _negocier_barrage() -> void:
+	if state.depenser(2000, "Billet de motivation"):
+		state.chaleur.apaiser(25)
+		state.reputation.ajuster("police", -5)
+		state.notifier()
+		_resultat("Barrage", "Papiers acceptés. Chaleur réduite à %s." % state.chaleur.statut())
+	else:
+		_resultat("Barrage", "Pas assez pour le billet de motivation.")
+
+
+func _fuir_barrage() -> void:
+	state.chaleur.ajouter(20)
+	state.stress.ajouter(10)
+	state.notifier()
+	_resultat("Cavale", "Tu as fui. Chaleur : %s." % state.chaleur.statut())
+
+
+func _sauvegarder() -> void:
+	var data: Dictionary = {
+		"etat": state.exporter(),
+		"position": [player.position.x, player.position.y]
+	}
+	var fichier := FileAccess.open("user://mboa_save.json", FileAccess.WRITE)
+	if fichier == null:
+		_resultat("Sauvegarde", "Impossible d’écrire la sauvegarde.")
+		return
+	fichier.store_string(JSON.stringify(data))
+	_resultat("Sauvegarde", "Partie sauvegardée.")
+
+
+func _charger() -> void:
+	if not FileAccess.file_exists("user://mboa_save.json"):
+		_resultat("Sauvegarde", "Aucune sauvegarde trouvée.")
+		return
+	var fichier := FileAccess.open("user://mboa_save.json", FileAccess.READ)
+	var data: Variant = JSON.parse_string(fichier.get_as_text())
+	if typeof(data) != TYPE_DICTIONARY:
+		_resultat("Sauvegarde", "Sauvegarde illisible.")
+		return
+	state.importer(data["etat"])
+	var pos: Array = data.get("position", [140, 240])
+	player.position = Vector2(float(pos[0]), float(pos[1]))
+	_actualiser_ambiance()
+	_resultat("Sauvegarde", "Partie chargée.")
+
+
+func _menu_fin() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "fin_noteable", "label": "Devenir grand notable corrompu"},
+		{"id": "fin_entrepreneur", "label": "Devenir entrepreneur respecté"},
+		{"id": "fin_cavale", "label": "Devenir légende en cavale"},
+		{"id": "fin_exil", "label": "Disparaître en exil"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
+func _afficher_fin(titre: String, texte: String) -> void:
+	fin_active = true
+	var bilan: String = "%s\n\nJour %d • %d FCFA • Réputation %s" % [texte, state.jour, state.wallet.solde, state.reputation.titre()]
+	hud.afficher_dialogue(titre, bilan, [{"id": "fermer", "label": "Fermer"}])
+
+
+func _verifier_fin() -> void:
+	if fin_active:
+		return
+	if state.chaleur.statut() == "PRISON":
+		_afficher_fin("Fin — Prison", "La chaleur policière est maximale. Le système te rattrape.")
+	elif state.stress.statut() == "BURN_OUT":
+		_afficher_fin("Fin — Burn out", "La fatigue mentale prend le dessus. Il faut souffler avant de tout perdre.")
+
+
+func _resultat(titre: String, texte: String) -> void:
+	hud.afficher_dialogue(titre, texte, [
+		{"id": "retour_lieu", "label": "Continuer"},
+		{"id": "fermer", "label": "Fermer"}
+	])

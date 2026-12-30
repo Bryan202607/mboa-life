@@ -1,1 +1,58 @@
-# mboa-life
+# MBOA LIFE — MVP
+
+MVP 2D satirique inspiré du dossier de pré-production **MBOA LIFE**. Projet Godot 4.3, sans dépendance externe.
+
+## Lancer le jeu
+
+Ouvre le projet avec Godot 4.3 ou supérieur, puis lance `scenes/Main.tscn`.
+
+En ligne de commande :
+
+```bash
+godot --path .
+```
+
+## Contrôles
+
+- **WASD** ou **flèches** : se déplacer.
+- **E** ou **Entrée** : interagir avec un lieu proche.
+- **Échap** : fermer un dialogue.
+- **Tactile** : joystick virtuel dans le coin inférieur gauche.
+
+## Contenu du MVP
+
+- 7 lieux : maison, marché central, bureau, maquis, carrefour, gare routière et barrage.
+- 3 PNJ avec dialogues et secrets révélés au palier **Bavard**.
+- 5 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car et entraide de quartier.
+- Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
+- Trou noir avec objets perdus, gueule de bois et rumeurs.
+- Délestage, nuit et pluie qui réduisent la vitesse du joueur.
+- Sauvegarde locale dans `user://mboa_save.json`.
+- 4 fins au choix lorsque le solde atteint 100 000 FCFA, plus les fins Prison et Burn out.
+
+## Tests
+
+```bash
+godot --headless --path . --editor --import
+godot --headless --path . --script res://tests/test_runner.gd
+```
+
+La CI GitHub Actions exécute l’import Godot, la validation JSON et les tests.
+
+## Structure
+
+```text
+scenes/Main.tscn          Scène principale
+scripts/main.gd           Interactions, quêtes, sauvegarde et fins
+scripts/world.gd          Quartier dessiné et ambiance
+scripts/player.gd         Déplacement clavier/tactile
+scripts/hud.gd            Interface et dialogues
+scripts/systems/          Machines à états et gestion des quêtes
+data/                     Contenus JSON
+tests/test_runner.gd      Tests automatisés
+docs/preview.png          Aperçu conceptuel du quartier
+```
+
+## Aperçu
+
+![Aperçu conceptuel du quartier MBOA LIFE](docs/preview.png)

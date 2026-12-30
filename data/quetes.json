@@ -1,0 +1,39 @@
+{
+  "quetes": [
+    {
+      "id": "stage",
+      "titre": "Stage non payé",
+      "description": "CV, entretien, trois journées et un salaire en retard chez Bâton & Fils.",
+      "lieu": "bureau",
+      "recompense": "5 000 FCFA et réputation familiale"
+    },
+    {
+      "id": "poisson",
+      "titre": "Le poisson du marché",
+      "description": "Achète au marché central et revends au carrefour avant la péremption.",
+      "lieu": "marche",
+      "recompense": "Marge de revente et réputation de finaud"
+    },
+    {
+      "id": "maquis",
+      "titre": "La tournée qui dérape",
+      "description": "Trois verres au maquis, puis une embrouille à calmer ou à escalader.",
+      "lieu": "maquis",
+      "recompense": "Réputation ou trou noir"
+    },
+    {
+      "id": "braquage",
+      "titre": "Le coup du car de ligne",
+      "description": "Repérage, casse et recel. La chaleur policière augmente à chaque étape.",
+      "lieu": "gare",
+      "recompense": "20 000 FCFA mais beaucoup de chaleur"
+    },
+    {
+      "id": "solidarite",
+      "titre": "Entraide de quartier",
+      "description": "Aide un voisin, réduit le stress et renforce la solidarité.",
+      "lieu": "maison",
+      "recompense": "Stress réduit et réputation de quartier"
+    }
+  ]
+}

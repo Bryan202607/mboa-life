@@ -1,0 +1,28 @@
+{
+  "pnjs": [
+    {
+      "id": "awa",
+      "nom": "Awa",
+      "role": "marchande",
+      "lieu": "marche",
+      "salut": "Poisson frais ! Achète, négocie, mais achète.",
+      "secret": "Le poisson du carrefour paie double avant la délestage."
+    },
+    {
+      "id": "koumi",
+      "nom": "Koumi",
+      "role": "patron du maquis",
+      "lieu": "maquis",
+      "salut": "Assieds-toi, la tournée t’attend.",
+      "secret": "Un alcool frelaté peut te faire faire un trou noir."
+    },
+    {
+      "id": "essomba",
+      "nom": "M. Essomba",
+      "role": "patron",
+      "lieu": "bureau",
+      "salut": "Ton CV est sur mon bureau. Ton stage aussi.",
+      "secret": "Le salaire arrive toujours en retard, mais il arrive."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+extends SceneTree
+
+const GameStateScript = preload("res://scripts/systems/game_state.gd")
+
+var echecs: int = 0
+
+
+func _init() -> void:
+	call_deferred("_executer")
+
+
+func _executer() -> void:
+	_test_ivresse()
+	_test_wallet()
+	_test_chaleur_et_stress()
+	_test_temps()
+	_test_quetes()
+	_test_sauvegarde()
+	if echecs == 0:
+		print("TOUS_LES_TESTS_PASSENT")
+		quit(0)
+	else:
+		push_error("%d test(s) en échec" % echecs)
+		quit(1)
+
+
+func _verifier(condition: bool, nom: String) -> void:
+	if condition:
+		print("OK — " + nom)
+	else:
+		echecs += 1
+		push_error("ÉCHEC — " + nom)
+
+
+func _test_ivresse() -> void:
+	var state = GameStateScript.new()
+	state.ivresse.consommer(85.0)
+	_verifier(state.ivresse.est_ko(), "KO à 85 points d’alcool")
+	_verifier(state.ivresse.palier() == 5, "Palier KO")
+	state.ivresse.reveiller()
+	_verifier(not state.ivresse.est_ko() and state.ivresse.gueule_bois > 0.0, "Réveil avec gueule de bois")
+
+
+func _test_wallet() -> void:
+	var state = GameStateScript.new()
+	_verifier(not state.wallet.debiter(16000), "Débit refusé si solde insuffisant")
+	_verifier(state.wallet.solde == 15000, "Solde inchangé après refus")
+	_verifier(state.wallet.debiter(5000) and state.wallet.solde == 10000, "Débit accepté")
+
+
+func _test_chaleur_et_stress() -> void:
+	var state = GameStateScript.new()
+	state.chaleur.ajouter(100)
+	_verifier(state.chaleur.statut() == "PRISON", "Chaleur maximale mène à la prison")
+	state.chaleur.apaiser(100)
+	_verifier(state.chaleur.statut() == "CALME", "Apaisement de la chaleur")
+	state.stress.ajouter(100)
+	_verifier(state.stress.statut() == "BURN_OUT", "Stress maximal mène au burn-out")
+
+
+func _test_temps() -> void:
+	var state = GameStateScript.new()
+	state.avancer_temps(600)
+	_verifier(state.jour == 1 and state.heure == 18 and state.minute == 0, "Avance de 600 minutes")
+	state.avancer_temps(400)
+	_verifier(state.jour == 2 and state.heure == 0 and state.minute == 40, "Changement de jour")
+
+
+func _test_quetes() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "test", "titre": "Test"}])
+	_verifier(state.quetes.demarrer("test"), "Démarrage d’une quête")
+	_verifier(state.quetes.avancer("test") and int(state.quetes.etapes["test"]) == 2, "Avance d’une quête")
+	_verifier(state.quetes.completer("test") and state.quetes.statut("test") == "TERMINÉE", "Completion d’une quête")
+
+
+func _test_sauvegarde() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "test", "titre": "Test"}])
+	state.gagner(5000, "Test de gain")
+	state.quetes.demarrer("test")
+	state.inventaire.append("poisson")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.quetes.setup([{"id": "test", "titre": "Test"}])
+	recharge.importer(data)
+	_verifier(recharge.wallet.solde == 20000, "Sauvegarde du solde")
+	_verifier(recharge.inventaire.has("poisson"), "Sauvegarde de l’inventaire")
+	_verifier(recharge.quetes.statut("test") == "ÉTAPE 1", "Sauvegarde des quêtes")

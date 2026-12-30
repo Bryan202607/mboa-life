@@ -1,0 +1,133 @@
+extends RefCounted
+
+signal changed
+signal message_emise(texte: String)
+
+const IvresseScript = preload("res://scripts/systems/ivresse.gd")
+const WalletScript = preload("res://scripts/systems/wallet.gd")
+const ReputationScript = preload("res://scripts/systems/reputation.gd")
+const ChaleurScript = preload("res://scripts/systems/chaleur.gd")
+const StressScript = preload("res://scripts/systems/stress.gd")
+const QueteManagerScript = preload("res://scripts/systems/quete_manager.gd")
+
+var ivresse
+var wallet
+var reputation
+var chaleur
+var stress
+var quetes
+
+var jour: int = 1
+var heure: int = 8
+var minute: int = 0
+var inflation: float = 1.0
+var journal: Array = []
+var rumeurs: Array = []
+var inventaire: Array = []
+
+
+func _init() -> void:
+	ivresse = IvresseScript.new()
+	wallet = WalletScript.new()
+	reputation = ReputationScript.new()
+	chaleur = ChaleurScript.new()
+	stress = StressScript.new()
+	quetes = QueteManagerScript.new()
+
+
+func avancer_temps(minutes: int) -> void:
+	if minutes <= 0:
+		return
+	var total: int = heure * 60 + minute + minutes
+	var jours_ecoutes: int = int(total / 1440.0)
+	heure = int((total % 1440) / 60.0)
+	minute = total % 60
+	ivresse.avancer_temps(minutes)
+	stress.ajouter(int(minutes / 60.0))
+	if jours_ecoutes > 0:
+		jour += jours_ecoutes
+		inflation += 0.02 * float(jours_ecoutes)
+		wallet.reseau_connecte = jour % 4 != 0
+		message_emise.emit("Jour %d — inflation ×%.2f — MoMo %s" % [jour, inflation, "OK" if wallet.reseau_connecte else "COUPÉ"])
+	changed.emit()
+
+
+func boire(quantite: float, frelate: bool = false) -> void:
+	ivresse.consommer(quantite, frelate)
+	stress.reduire(8)
+	journal.append("Ivresse : %s" % ivresse.palier_nom())
+	message_emise.emit("Palier d’ivresse : %s" % ivresse.palier_nom())
+	changed.emit()
+
+
+func gagner(montant: int, raison: String) -> void:
+	wallet.crediter(montant)
+	journal.append(raison)
+	message_emise.emit("+%d FCFA — %s" % [montant, raison])
+	changed.emit()
+
+
+func depenser(montant: int, raison: String) -> bool:
+	if wallet.debiter(montant):
+		journal.append(raison)
+		message_emise.emit("-%d FCFA — %s" % [montant, raison])
+		changed.emit()
+		return true
+	message_emise.emit("Solde insuffisant pour : %s" % raison)
+	return false
+
+
+func notifier() -> void:
+	changed.emit()
+
+
+func exporter() -> Dictionary:
+	return {
+		"jour": jour,
+		"heure": heure,
+		"minute": minute,
+		"inflation": inflation,
+		"alcool": ivresse.alcool,
+		"gueule_bois": ivresse.gueule_bois,
+		"ko_active": ivresse.ko_active,
+		"memoire_perdue": ivresse.memoire_perdue,
+		"solde": wallet.solde,
+		"reseau_connecte": wallet.reseau_connecte,
+		"dette_boutique": wallet.dette_boutique,
+		"reputation": {
+			"quartier": reputation.quartier,
+			"famille": reputation.famille,
+			"police": reputation.police
+		},
+		"chaleur": chaleur.points,
+		"stress": stress.niveau,
+		"quetes": quetes.exporter(),
+		"journal": journal.duplicate(),
+		"rumeurs": rumeurs.duplicate(),
+		"inventaire": inventaire.duplicate()
+	}
+
+
+func importer(data: Dictionary) -> void:
+	jour = int(data.get("jour", 1))
+	heure = int(data.get("heure", 8))
+	minute = int(data.get("minute", 0))
+	inflation = float(data.get("inflation", 1.0))
+	ivresse.alcool = float(data.get("alcool", 0.0))
+	ivresse.gueule_bois = float(data.get("gueule_bois", 0.0))
+	ivresse.ko_active = bool(data.get("ko_active", false))
+	ivresse.memoire_perdue = bool(data.get("memoire_perdue", false))
+	wallet.solde = int(data.get("solde", 15000))
+	wallet.reseau_connecte = bool(data.get("reseau_connecte", true))
+	wallet.dette_boutique = int(data.get("dette_boutique", 0))
+	var rep: Dictionary = data.get("reputation", {})
+	reputation.quartier = int(rep.get("quartier", 0))
+	reputation.famille = int(rep.get("famille", 0))
+	reputation.police = int(rep.get("police", 0))
+	chaleur.points = int(data.get("chaleur", 0))
+	stress.niveau = int(data.get("stress", 20))
+	quetes.importer(data.get("quetes", {}))
+	journal = data.get("journal", []).duplicate()
+	rumeurs = data.get("rumeurs", []).duplicate()
+	inventaire = data.get("inventaire", []).duplicate()
+	changed.emit()
