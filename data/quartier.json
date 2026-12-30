@@ -60,7 +60,7 @@
       "id": "marabout",
       "nom": "Marabout",
       "description": "Fétiches mystérieux, buffs de chance et arnaques possibles.",
-      "position": [800, 330],
+      "position": [850, 330],
       "couleur": [0.55, 0.45, 0.35]
     },
     {
@@ -74,8 +74,15 @@
       "id": "coiffeur",
       "nom": "Salon de Coiffure",
       "description": "Petits boulots, coiffure et relations de quartier.",
-      "position": [500, 330],
+      "position": [480, 330],
       "couleur": [0.95, 0.55, 0.65]
+    },
+    {
+      "id": "zone_lien",
+      "nom": "Zone de Lien",
+      "description": "Courtage informel, commissions et réseaux de quartier.",
+      "position": [650, 330],
+      "couleur": [0.45, 0.65, 0.45]
     }
   ]
 }

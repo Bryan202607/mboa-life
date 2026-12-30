@@ -40,6 +40,7 @@ var papiers_en_regle: bool = false
 var derniere_eglise_jour: int = 0
 var derniere_ceremonie_jour: int = 0
 var derniere_coiffure_jour: int = 0
+var derniere_lien_jour: int = 0
 
 
 func _init() -> void:
@@ -329,6 +330,36 @@ func travailler_coiffure() -> Dictionary:
 	return {"ok": true, "message": "Journée de coiffure : +1 500 FCFA, stress +10, quartier +5."}
 
 
+func faire_lien(choix: String) -> Dictionary:
+	if derniere_lien_jour == jour:
+		return {"ok": false, "message": "Tu as déjà fait un lien aujourd’hui."}
+	if choix == "risk" and chaleur.points >= 70:
+		return {"ok": false, "message": "Trop de chaleur pour ce lien risqué."}
+	var commission: int = 0
+	var message: String = ""
+	match choix:
+		"honnete":
+			commission = 500
+			reputation.ajuster("quartier", 5)
+			stress.reduire(5)
+			message = "Lien honnête : +500 FCFA, quartier +5, stress -5."
+		"risk":
+			commission = 1500
+			chaleur.ajouter(20)
+			reputation.ajuster("quartier", -5)
+			message = "Lien risqué : +1 500 FCFA, chaleur +20, quartier -5."
+		_:
+			return {"ok": false, "message": "Type de lien inconnu."}
+	wallet.crediter(commission)
+	derniere_lien_jour = jour
+	if quetes.est_active("lien"):
+		quetes.completer("lien")
+	journal.append("Lien : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": true, "message": message}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -364,7 +395,8 @@ func exporter() -> Dictionary:
 		"papiers_en_regle": papiers_en_regle,
 		"derniere_eglise_jour": derniere_eglise_jour,
 		"derniere_ceremonie_jour": derniere_ceremonie_jour,
-		"derniere_coiffure_jour": derniere_coiffure_jour
+		"derniere_coiffure_jour": derniere_coiffure_jour,
+		"derniere_lien_jour": derniere_lien_jour
 	}
 
 
@@ -398,4 +430,5 @@ func importer(data: Dictionary) -> void:
 	derniere_eglise_jour = int(data.get("derniere_eglise_jour", 0))
 	derniere_ceremonie_jour = int(data.get("derniere_ceremonie_jour", 0))
 	derniere_coiffure_jour = int(data.get("derniere_coiffure_jour", 0))
+	derniere_lien_jour = int(data.get("derniere_lien_jour", 0))
 	changed.emit()

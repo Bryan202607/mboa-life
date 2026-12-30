@@ -62,6 +62,13 @@
       "description": "Travaille au salon de coiffure pour gagner un petit salaire et rencontrer le quartier.",
       "lieu": "coiffeur",
       "recompense": "Petits gains et relations de quartier"
+    },
+    {
+      "id": "lien",
+      "titre": "Faire le lien",
+      "description": "Mets en relation deux commerces du quartier et touche une commission, avec un risque de chaleur.",
+      "lieu": "zone_lien",
+      "recompense": "Commission et réseau de quartier"
     }
   ]
 }

@@ -197,6 +197,8 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 			_menu_mairie()
 		"coiffeur":
 			_menu_coiffeur()
+		"zone_lien":
+			_menu_zone_lien()
 
 
 func _menu_lieu(location: Dictionary, options: Array) -> void:
@@ -368,6 +370,16 @@ func _menu_coiffeur() -> void:
 	_menu_lieu(lieu_courant, options)
 
 
+func _menu_zone_lien() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("lien") and not state.quetes.terminees.has("lien"):
+		options.append({"id": "zone_demarrer", "label": "Démarrer : faire le lien"})
+	options.append({"id": "zone_honnete", "label": "Faire un lien honnête (+500 FCFA)"})
+	options.append({"id": "zone_risk", "label": "Faire un lien risqué (+1 500 FCFA, chaleur +20)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
 func _menu_voyage() -> void:
 	_menu_lieu(lieu_courant, [
 		{"id": "voyage_maison", "label": "Maison — 1 000 FCFA, 60 min"},
@@ -513,6 +525,12 @@ func _sur_choix(id: String) -> void:
 			_demarrer_quete("coiffure")
 		"coiffeur_travailler":
 			_travailler_coiffure()
+		"zone_demarrer":
+			_demarrer_quete("lien")
+		"zone_honnete":
+			_faire_lien("honnete")
+		"zone_risk":
+			_faire_lien("risk")
 
 
 func _demarrer_quete(id: String) -> void:
@@ -739,6 +757,11 @@ func _avancer_braquage() -> void:
 			state.reputation.ajuster("quartier", -5)
 			state.notifier()
 			_resultat("Recel", "Butin recouper. La légende du quartier grandit.")
+
+
+func _faire_lien(choix: String) -> void:
+	var resultat: Dictionary = state.faire_lien(choix)
+	_resultat("Zone de Lien", str(resultat["message"]))
 
 
 func _mariage(choix: String) -> void:

@@ -22,6 +22,7 @@ func _executer() -> void:
 	_test_papiers_et_transport()
 	_test_foi_et_marabout()
 	_test_ceremonies_et_coiffure()
+	_test_voie_grise()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -224,6 +225,28 @@ func _test_ceremonies_et_coiffure() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.derniere_ceremonie_jour == 2 and recharge.derniere_coiffure_jour == 2, "Sauvegarde cérémonies et coiffure")
+
+
+func _test_voie_grise() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "lien", "titre": "Lien"}])
+	state.quetes.demarrer("lien")
+	var resultat: Dictionary = state.faire_lien("honnete")
+	_verifier(resultat["ok"] and state.wallet.solde == 15500 and state.reputation.quartier == 5 and state.stress.niveau == 15 and state.quetes.statut("lien") == "TERMINÉE", "Lien honnête")
+	resultat = state.faire_lien("honnete")
+	_verifier(not resultat["ok"], "Lien unique par jour")
+	state.jour = 2
+	resultat = state.faire_lien("risk")
+	_verifier(resultat["ok"] and state.wallet.solde == 17000 and state.chaleur.points == 20 and state.reputation.quartier == 0, "Lien risqué le jour suivant")
+	state.jour = 3
+	state.chaleur.points = 70
+	var solde: int = state.wallet.solde
+	resultat = state.faire_lien("risk")
+	_verifier(not resultat["ok"] and state.wallet.solde == solde, "Lien risqué bloqué par la chaleur")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_lien_jour == 2, "Sauvegarde du lien")
 
 
 func _test_chaleur_et_stress() -> void:
