@@ -42,6 +42,7 @@ var derniere_ceremonie_jour: int = 0
 var derniere_coiffure_jour: int = 0
 var derniere_lien_jour: int = 0
 var derniere_plage_jour: int = 0
+var tenue: String = "normale"
 
 
 func _init() -> void:
@@ -389,6 +390,17 @@ func aller_plage(choix: String) -> Dictionary:
 	return {"ok": true, "message": message}
 
 
+func acheter_tenue() -> Dictionary:
+	if wallet.solde < 1000:
+		return {"ok": false, "message": "Solde insuffisant pour la tenue chic."}
+	wallet.solde -= 1000
+	tenue = "chic"
+	journal.append("Tenue chic achetée")
+	message_emise.emit("Tenue chic achetée. Les PNJ te regardent différemment.")
+	changed.emit()
+	return {"ok": true, "message": "Tenue chic achetée pour 1 000 FCFA."}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -426,7 +438,8 @@ func exporter() -> Dictionary:
 		"derniere_ceremonie_jour": derniere_ceremonie_jour,
 		"derniere_coiffure_jour": derniere_coiffure_jour,
 		"derniere_lien_jour": derniere_lien_jour,
-		"derniere_plage_jour": derniere_plage_jour
+		"derniere_plage_jour": derniere_plage_jour,
+		"tenue": tenue
 	}
 
 
@@ -462,4 +475,5 @@ func importer(data: Dictionary) -> void:
 	derniere_coiffure_jour = int(data.get("derniere_coiffure_jour", 0))
 	derniere_lien_jour = int(data.get("derniere_lien_jour", 0))
 	derniere_plage_jour = int(data.get("derniere_plage_jour", 0))
+	tenue = str(data.get("tenue", "normale"))
 	changed.emit()

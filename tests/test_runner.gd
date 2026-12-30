@@ -2,6 +2,7 @@ extends SceneTree
 
 const GameStateScript = preload("res://scripts/systems/game_state.gd")
 const DialogueFxScript = preload("res://scripts/systems/dialogue_fx.gd")
+const PnjScript = preload("res://scripts/systems/pnj.gd")
 
 var echecs: int = 0
 
@@ -24,6 +25,7 @@ func _executer() -> void:
 	_test_ceremonies_et_coiffure()
 	_test_voie_grise()
 	_test_plage()
+	_test_pnj_et_tenue()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -269,6 +271,23 @@ func _test_plage() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.derniere_plage_jour == 3, "Sauvegarde de la plage")
+
+
+func _test_pnj_et_tenue() -> void:
+	var pnj: Dictionary = {"salut": "Salut", "secret": "Secret"}
+	var texte: String = PnjScript.salutation(pnj, 23, 60000, 0, "chic")
+	_verifier(texte.contains("Bonne nuit") and texte.contains("allure") and texte.contains("lourd"), "PNJ réactif nuit/richesse/tenue")
+	texte = PnjScript.salutation(pnj, 8, 1000, 2, "normale")
+	_verifier(texte.contains("Bonjour") and texte.contains("peu d’argent") and texte.contains("Secret bavard"), "PNJ réactif matin/pauvreté/ivresse")
+	texte = PnjScript.salutation(pnj, 8, 10000, 0, "normale")
+	_verifier(not texte.contains("Secret bavard"), "Secret caché quand sobre")
+	var state = GameStateScript.new()
+	var resultat: Dictionary = state.acheter_tenue()
+	_verifier(resultat["ok"] and state.wallet.solde == 14000 and state.tenue == "chic", "Tenue chic achetée")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.tenue == "chic", "Sauvegarde de la tenue")
 
 
 func _test_chaleur_et_stress() -> void:

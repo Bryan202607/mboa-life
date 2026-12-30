@@ -2,6 +2,7 @@ extends Node2D
 
 const GameStateScript = preload("res://scripts/systems/game_state.gd")
 const DialogueFxScript = preload("res://scripts/systems/dialogue_fx.gd")
+const PnjScript = preload("res://scripts/systems/pnj.gd")
 
 @onready var world: Variant = $World
 @onready var player: Variant = $Player
@@ -215,10 +216,8 @@ func _menu_lieu(location: Dictionary, options: Array) -> void:
 func _texte_pnj(lieu_id: String) -> String:
 	for pnj in pnjs:
 		if pnj["lieu"] == lieu_id:
-			var texte: String = "%s (%s) : %s" % [pnj["nom"], pnj["role"], pnj["salut"]]
-			if state.ivresse.palier() >= 2:
-				texte += "\nSecret bavard : " + str(pnj["secret"])
-			return texte
+			var salut: String = PnjScript.salutation(pnj, state.heure, state.wallet.solde, state.ivresse.palier(), state.tenue)
+			return "%s (%s) : %s" % [pnj["nom"], pnj["role"], salut]
 	return ""
 
 
@@ -367,6 +366,7 @@ func _menu_coiffeur() -> void:
 	var options: Array = []
 	if not state.quetes.est_active("coiffure") and not state.quetes.terminees.has("coiffure"):
 		options.append({"id": "coiffeur_demarrer", "label": "Démarrer : petit boulot de coiffure"})
+	options.append({"id": "coiffeur_tenue", "label": "Acheter une tenue chic (1 000 FCFA)"})
 	options.append({"id": "coiffeur_travailler", "label": "Travailler une journée (+1 500 FCFA)"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
@@ -535,6 +535,8 @@ func _sur_choix(id: String) -> void:
 			_mariage("diaspora")
 		"coiffeur_demarrer":
 			_demarrer_quete("coiffure")
+		"coiffeur_tenue":
+			_acheter_tenue()
 		"coiffeur_travailler":
 			_travailler_coiffure()
 		"zone_demarrer":
@@ -790,6 +792,11 @@ func _faire_lien(choix: String) -> void:
 func _mariage(choix: String) -> void:
 	var resultat: Dictionary = state.mariage_express(choix)
 	_resultat("Mairie", str(resultat["message"]))
+
+
+func _acheter_tenue() -> void:
+	var resultat: Dictionary = state.acheter_tenue()
+	_resultat("Salon de Coiffure", str(resultat["message"]))
 
 
 func _travailler_coiffure() -> void:
