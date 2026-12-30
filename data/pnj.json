@@ -23,6 +23,22 @@
       "lieu": "bureau",
       "salut": "Ton CV est sur mon bureau. Ton stage aussi.",
       "secret": "Le salaire arrive toujours en retard, mais il arrive."
+    },
+    {
+      "id": "pasteur",
+      "nom": "Pasteur K",
+      "role": "prédicateur",
+      "lieu": "eglise",
+      "salut": "Le réveil est bruyant, mais la foi aussi.",
+      "secret": "Les dons sont particulièrement encouragés pendant les réveils."
+    },
+    {
+      "id": "marabout_b",
+      "nom": "Marabout B",
+      "role": "féticheur",
+      "lieu": "marabout",
+      "salut": "Un fétiche pour ta chance, mais pas pour ta poche.",
+      "secret": "Certains fétiches sont de simples arnaques."
     }
   ]
 }

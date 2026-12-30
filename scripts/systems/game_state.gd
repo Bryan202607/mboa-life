@@ -37,6 +37,7 @@ var tontine_active: bool = false
 var tontine_contributions: int = 0
 var derniere_reunion_jour: int = 0
 var papiers_en_regle: bool = false
+var derniere_eglise_jour: int = 0
 
 
 func _init() -> void:
@@ -227,6 +228,50 @@ func voyager(cout: int, minutes: int) -> Dictionary:
 	return {"ok": true, "message": "Trajet en taxi jaune partagé : %d FCFA, %d min." % [cout, minutes]}
 
 
+func assister_reveil(don: bool) -> Dictionary:
+	if derniere_eglise_jour == jour:
+		return {"ok": false, "message": "Tu as déjà assisté à un réveil aujourd’hui."}
+	var message: String = ""
+	if don:
+		if wallet.solde < 500:
+			return {"ok": false, "message": "Solde insuffisant pour le don."}
+		wallet.solde -= 500
+		stress.reduire(20)
+		reputation.ajuster("famille", 5)
+		message = "Don de 500 FCFA. Paix intérieure : stress -20, réputation familiale +5."
+	else:
+		stress.reduire(5)
+		reputation.ajuster("famille", -5)
+		message = "Tu as assisté sans donner. Stress -5, réputation familiale -5."
+	derniere_eglise_jour = jour
+	if quetes.est_active("reveil"):
+		quetes.completer("reveil")
+	journal.append("Réveil : don" if don else "Réveil sans don")
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": true, "message": message}
+
+
+func acheter_fetiche() -> Dictionary:
+	if wallet.solde < 1000:
+		return {"ok": false, "message": "Solde insuffisant pour le fétiche."}
+	wallet.solde -= 1000
+	if jour % 2 == 0:
+		stress.reduire(15)
+		journal.append("Fétiche authentique")
+		message_emise.emit("Fétiche authentique : buff de chance, stress -15.")
+		if quetes.est_active("fetiche"):
+			quetes.completer("fetiche")
+		changed.emit()
+		return {"ok": true, "message": "Fétiche authentique : buff de chance, stress -15."}
+	journal.append("Arnaque fétiche")
+	message_emise.emit("Arnaque : fétiche sans effet. 1 000 FCFA perdus.")
+	if quetes.est_active("fetiche"):
+		quetes.completer("fetiche")
+	changed.emit()
+	return {"ok": false, "message": "Arnaque : fétiche sans effet. 1 000 FCFA perdus."}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -259,7 +304,8 @@ func exporter() -> Dictionary:
 		"tontine_contributions": tontine_contributions,
 		"radio": radio.exporter(),
 		"derniere_reunion_jour": derniere_reunion_jour,
-		"papiers_en_regle": papiers_en_regle
+		"papiers_en_regle": papiers_en_regle,
+		"derniere_eglise_jour": derniere_eglise_jour
 	}
 
 
@@ -290,4 +336,5 @@ func importer(data: Dictionary) -> void:
 	radio.importer(data.get("radio", {}))
 	derniere_reunion_jour = int(data.get("derniere_reunion_jour", 0))
 	papiers_en_regle = bool(data.get("papiers_en_regle", false))
+	derniere_eglise_jour = int(data.get("derniere_eglise_jour", 0))
 	changed.emit()

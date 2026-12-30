@@ -20,6 +20,7 @@ func _executer() -> void:
 	_test_radio()
 	_test_reunion_famille()
 	_test_papiers_et_transport()
+	_test_foi_et_marabout()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -175,6 +176,31 @@ func _test_papiers_et_transport() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.papiers_en_regle, "Sauvegarde des papiers")
+
+
+func _test_foi_et_marabout() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "reveil", "titre": "Réveil"}, {"id": "fetiche", "titre": "Fétiche"}])
+	state.quetes.demarrer("reveil")
+	var resultat: Dictionary = state.assister_reveil(true)
+	_verifier(resultat["ok"] and state.wallet.solde == 14500 and state.stress.niveau == 0 and state.quetes.statut("reveil") == "TERMINÉE", "Réveil avec don")
+	resultat = state.assister_reveil(false)
+	_verifier(not resultat["ok"], "Réveil unique par jour")
+	state.jour = 2
+	state.stress.niveau = 20
+	resultat = state.assister_reveil(false)
+	_verifier(resultat["ok"] and state.stress.niveau == 15 and state.reputation.famille == 0, "Réveil sans don le jour suivant")
+	state.quetes.demarrer("fetiche")
+	resultat = state.acheter_fetiche()
+	_verifier(resultat["ok"] and state.wallet.solde == 13500 and state.stress.niveau == 0 and state.quetes.statut("fetiche") == "TERMINÉE", "Fétiche authentique un jour pair")
+	state.jour = 3
+	var avant: int = state.wallet.solde
+	resultat = state.acheter_fetiche()
+	_verifier(not resultat["ok"] and state.wallet.solde == avant - 1000, "Arnaque fétiche un jour impair")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_eglise_jour == 2, "Sauvegarde de l’église")
 
 
 func _test_chaleur_et_stress() -> void:

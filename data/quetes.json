@@ -34,6 +34,20 @@
       "description": "Aide un voisin, réduit le stress et renforce la solidarité.",
       "lieu": "maison",
       "recompense": "Stress réduit et réputation de quartier"
+    },
+    {
+      "id": "reveil",
+      "titre": "Le réveil bruyant",
+      "description": "Assiste à un réveil à l’église, donne ou refuse, et observe l’effet sur ta paix intérieure.",
+      "lieu": "eglise",
+      "recompense": "Paix intérieure ou pression sociale"
+    },
+    {
+      "id": "fetiche",
+      "titre": "Le fétiche du marabout",
+      "description": "Achète un fétiche au marabout et découvre s’il apporte de la chance ou s’il s’agit d’une arnaque.",
+      "lieu": "marabout",
+      "recompense": "Buff de chance ou arnaque"
     }
   ]
 }

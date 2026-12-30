@@ -189,6 +189,10 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 			_menu_gare()
 		"barrage":
 			_menu_barrage()
+		"eglise":
+			_menu_eglise()
+		"marabout":
+			_menu_marabout()
 
 
 func _menu_lieu(location: Dictionary, options: Array) -> void:
@@ -321,6 +325,25 @@ func _menu_gare() -> void:
 	_menu_lieu(lieu_courant, options)
 
 
+func _menu_eglise() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("reveil") and not state.quetes.terminees.has("reveil"):
+		options.append({"id": "eglise_demarrer", "label": "Démarrer : le réveil bruyant"})
+	options.append({"id": "eglise_don", "label": "Assister au réveil avec don (500 FCFA)"})
+	options.append({"id": "eglise_sans_don", "label": "Assister sans donner"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_marabout() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("fetiche") and not state.quetes.terminees.has("fetiche"):
+		options.append({"id": "marabout_demarrer", "label": "Démarrer : le fétiche du marabout"})
+	options.append({"id": "marabout_fetiche", "label": "Acheter un fétiche (1 000 FCFA)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
 func _menu_voyage() -> void:
 	_menu_lieu(lieu_courant, [
 		{"id": "voyage_maison", "label": "Maison — 1 000 FCFA, 60 min"},
@@ -444,6 +467,16 @@ func _sur_choix(id: String) -> void:
 			_negocier_barrage()
 		"barrage_fuir":
 			_fuir_barrage()
+		"eglise_demarrer":
+			_demarrer_quete("reveil")
+		"eglise_don":
+			_assister_reveil(true)
+		"eglise_sans_don":
+			_assister_reveil(false)
+		"marabout_demarrer":
+			_demarrer_quete("fetiche")
+		"marabout_fetiche":
+			_acheter_fetiche()
 
 
 func _demarrer_quete(id: String) -> void:
@@ -670,6 +703,16 @@ func _avancer_braquage() -> void:
 			state.reputation.ajuster("quartier", -5)
 			state.notifier()
 			_resultat("Recel", "Butin recouper. La légende du quartier grandit.")
+
+
+func _assister_reveil(don: bool) -> void:
+	var resultat: Dictionary = state.assister_reveil(don)
+	_resultat("Église du Réveil", str(resultat["message"]))
+
+
+func _acheter_fetiche() -> void:
+	var resultat: Dictionary = state.acheter_fetiche()
+	_resultat("Marabout", str(resultat["message"]))
 
 
 func _montrer_papiers() -> void:
