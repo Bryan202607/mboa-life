@@ -10,9 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Installer Godot 4.3
-        uses: godotengine/godot-release-action@v2
-        with:
-          version: 4.3-stable
+        run: |
+          curl -L --fail --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot
+          ln -sf /tmp/godot/Godot_v4.3-stable_linux.x86_64 /tmp/godot/godot
+          echo "/tmp/godot" >> "$GITHUB_PATH"
       - name: Importer le projet
         run: godot --headless --path . --editor --import
       - name: Valider les fichiers JSON
