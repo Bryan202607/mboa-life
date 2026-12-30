@@ -12,6 +12,7 @@ func _init() -> void:
 
 func _executer() -> void:
 	_test_ivresse()
+	_test_intensite_visuelle()
 	_test_dialogue_fx()
 	_test_wallet()
 	_test_chaleur_et_stress()
@@ -41,6 +42,15 @@ func _test_ivresse() -> void:
 	_verifier(state.ivresse.palier() == 5, "Palier KO")
 	state.ivresse.reveiller()
 	_verifier(not state.ivresse.est_ko() and state.ivresse.gueule_bois > 0.0, "Réveil avec gueule de bois")
+
+
+func _test_intensite_visuelle() -> void:
+	var state = GameStateScript.new()
+	_verifier(is_equal_approx(state.ivresse.intensite_visuelle(), 0.0), "Intensité visuelle nulle quand sobre")
+	state.ivresse.alcool = 70.0
+	_verifier(state.ivresse.intensite_visuelle() > 0.0, "Intensité visuelle positive à 70 points d’alcool")
+	state.ivresse.ko_active = true
+	_verifier(is_equal_approx(state.ivresse.intensite_visuelle(), 0.9), "Intensité visuelle maximale au KO")
 
 
 func _test_dialogue_fx() -> void:

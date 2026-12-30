@@ -108,6 +108,7 @@ func _actualiser_ambiance() -> void:
 			player.couleur = Color("#8d99ae")
 		_:
 			player.couleur = Color("#ffd166")
+	hud.mettre_a_jour_ivresse(state.ivresse.intensite_visuelle(), player.couleur)
 
 
 func _rafraichir() -> void:

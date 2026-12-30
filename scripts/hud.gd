@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const ShaderIvresse = preload("res://shaders/ivresse.gdshader")
+
 signal choix_demande(id: String)
 
 var statut_label: Label
@@ -9,6 +11,7 @@ var dialogue_panel: Panel
 var dialogue_titre: Label
 var dialogue_texte: Label
 var options_box: VBoxContainer
+var effet_rect: ColorRect
 
 
 func _ready() -> void:
@@ -16,6 +19,14 @@ func _ready() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	effet_rect = ColorRect.new()
+	root.add_child(effet_rect)
+	effet_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	effet_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var materiel := ShaderMaterial.new()
+	materiel.shader = ShaderIvresse
+	effet_rect.material = materiel
 
 	_make_panel(root, Rect2(12, 12, 1256, 64), Color(0.05, 0.07, 0.10, 0.95))
 	statut_label = _make_label(root, "", Vector2(24, 24), Vector2(1230, 40), 16)
@@ -75,6 +86,14 @@ func _make_label(parent: Control, texte: String, pos: Vector2, taille: Vector2, 
 	label.add_theme_font_size_override("font_size", taille_police)
 	parent.add_child(label)
 	return label
+
+
+func mettre_a_jour_ivresse(intensite: float, teinte: Color) -> void:
+	if effet_rect == null or effet_rect.material == null:
+		return
+	var materiel := effet_rect.material as ShaderMaterial
+	materiel.set_shader_parameter("intensite", intensite)
+	materiel.set_shader_parameter("teinte", teinte)
 
 
 func mettre_a_jour(texte_statut: String, texte_quetes: String) -> void:

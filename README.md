@@ -24,6 +24,7 @@ godot --path .
 - 7 lieux : maison, marché central, bureau, maquis, carrefour, gare routière et barrage.
 - 3 PNJ avec dialogues et secrets révélés au palier **Bavard**.
 - Dialogues déformés aux paliers **Arrogant**, **Titubant** et **gueule de bois**.
+- Vignette visuelle pulsée dont l’intensité suit le taux d’alcool.
 - 5 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car et entraide de quartier.
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
@@ -64,8 +65,10 @@ scripts/systems/          Machines à états et gestion des quêtes
 data/                     Contenus JSON
 tests/test_runner.gd      Tests automatisés
 export_presets.cfg        Presets Linux et Windows
+shaders/ivresse.gdshader  Shader de vignette d’ivresse
 docs/preview.png          Aperçu conceptuel du quartier
 docs/preview-ivresse.png  Aperçu du système d’ivresse
+docs/preview-shader.png   Aperçu de la vignette d’ivresse
 ```
 
 ## Aperçu
@@ -73,3 +76,5 @@ docs/preview-ivresse.png  Aperçu du système d’ivresse
 ![Aperçu conceptuel du quartier MBOA LIFE](docs/preview.png)
 
 ![Aperçu du système d’ivresse et des dialogues déformés](docs/preview-ivresse.png)
+
+![Aperçu de la vignette visuelle d’ivresse](docs/preview-shader.png)

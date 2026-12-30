@@ -61,3 +61,9 @@ func reveiller() -> void:
 	alcool = 20.0
 	gueule_bois = 40.0
 	memoire_perdue = true
+
+
+func intensite_visuelle() -> float:
+	if ko_active:
+		return 0.9
+	return clampf((alcool - 20.0) / 100.0, 0.0, 0.75)
