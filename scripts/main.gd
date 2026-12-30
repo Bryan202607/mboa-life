@@ -213,12 +213,21 @@ func _menu_maison() -> void:
 		{"id": "maison_reposer", "label": "Se reposer 8 h"},
 		{"id": "maison_sauvegarder", "label": "Sauvegarder"},
 		{"id": "maison_charger", "label": "Charger la sauvegarde"},
+		{"id": "maison_momo", "label": "Mobile Money"},
 		{"id": "maison_solidarite", "label": "Aider un voisin (entraide)"},
 		{"id": "fermer", "label": "Fermer"}
 	]
 	if state.wallet.solde >= 100000:
 		options.insert(3, {"id": "maison_choisir_fin", "label": "Faire le point sur ta vie"})
 	_menu_lieu(lieu_courant, options)
+
+
+func _menu_momo() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "momo_famille", "label": "Envoyer 2 000 FCFA à la famille"},
+		{"id": "momo_arnaque", "label": "Vérifier un message suspect"},
+		{"id": "fermer", "label": "Fermer"}
+	])
 
 
 func _menu_marche() -> void:
@@ -297,6 +306,12 @@ func _sur_choix(id: String) -> void:
 			_charger()
 		"maison_solidarite":
 			_solidarite()
+		"maison_momo":
+			_menu_momo()
+		"momo_famille":
+			_transfert_famille()
+		"momo_arnaque":
+			_verifier_arnaque()
 		"maison_choisir_fin":
 			_menu_fin()
 		"fin_noteable":
@@ -351,6 +366,16 @@ func _demarrer_quete(id: String) -> void:
 
 func _definition_quete(id: String) -> Dictionary:
 	return state.quetes.definitions.get(id, {})
+
+
+func _transfert_famille() -> void:
+	var resultat: Dictionary = state.transfert_mobile(2000)
+	_resultat("Mobile Money", str(resultat["message"]))
+
+
+func _verifier_arnaque() -> void:
+	var resultat: Dictionary = state.simuler_arnaque_mobile()
+	_resultat("Mobile Money", str(resultat["message"]))
 
 
 func _reposer() -> void:

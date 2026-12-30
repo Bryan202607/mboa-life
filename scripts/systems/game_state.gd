@@ -10,6 +10,9 @@ const ChaleurScript = preload("res://scripts/systems/chaleur.gd")
 const StressScript = preload("res://scripts/systems/stress.gd")
 const QueteManagerScript = preload("res://scripts/systems/quete_manager.gd")
 
+const FRAIS_MOMO: int = 100
+const PERTE_ARNAQUE: int = 1000
+
 var ivresse
 var wallet
 var reputation
@@ -75,6 +78,26 @@ func depenser(montant: int, raison: String) -> bool:
 		return true
 	message_emise.emit("Solde insuffisant pour : %s" % raison)
 	return false
+
+
+func transfert_mobile(montant: int) -> Dictionary:
+	if not wallet.reseau_connecte:
+		return {"ok": false, "message": "Réseau Mobile Money coupé. Réessaie plus tard."}
+	if montant <= 0 or wallet.solde < montant + FRAIS_MOMO:
+		return {"ok": false, "message": "Solde insuffisant pour le transfert et les frais."}
+	wallet.solde -= montant + FRAIS_MOMO
+	journal.append("Transfert Mobile Money")
+	message_emise.emit("Transfert MoMo : %d FCFA + %d FCFA de frais." % [montant, FRAIS_MOMO])
+	changed.emit()
+	return {"ok": true, "message": "Transfert de %d FCFA envoyé. Frais : %d FCFA." % [montant, FRAIS_MOMO]}
+
+
+func simuler_arnaque_mobile() -> Dictionary:
+	wallet.solde = maxi(0, wallet.solde - PERTE_ARNAQUE)
+	journal.append("Arnaque Mobile Money")
+	message_emise.emit("Arnaque MoMo : %d FCFA perdus." % PERTE_ARNAQUE)
+	changed.emit()
+	return {"ok": false, "message": "Message suspect : %d FCFA perdus. Ne partage jamais ton code." % PERTE_ARNAQUE}
 
 
 func notifier() -> void:

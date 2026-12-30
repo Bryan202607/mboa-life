@@ -15,6 +15,7 @@ func _executer() -> void:
 	_test_intensite_visuelle()
 	_test_dialogue_fx()
 	_test_wallet()
+	_test_mobile_money()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -66,6 +67,21 @@ func _test_wallet() -> void:
 	_verifier(not state.wallet.debiter(16000), "Débit refusé si solde insuffisant")
 	_verifier(state.wallet.solde == 15000, "Solde inchangé après refus")
 	_verifier(state.wallet.debiter(5000) and state.wallet.solde == 10000, "Débit accepté")
+
+
+func _test_mobile_money() -> void:
+	var state = GameStateScript.new()
+	var resultat: Dictionary = state.transfert_mobile(2000)
+	_verifier(resultat["ok"] and state.wallet.solde == 12900, "Transfert MoMo avec frais")
+	resultat = state.transfert_mobile(20000)
+	_verifier(not resultat["ok"] and state.wallet.solde == 12900, "Transfert refusé si solde insuffisant")
+	state.wallet.reseau_connecte = false
+	resultat = state.transfert_mobile(100)
+	_verifier(not resultat["ok"], "Transfert refusé si réseau coupé")
+	state.wallet.reseau_connecte = true
+	var avant: int = state.wallet.solde
+	resultat = state.simuler_arnaque_mobile()
+	_verifier(not resultat["ok"] and state.wallet.solde == avant - 1000, "Arnaque MoMo simulée")
 
 
 func _test_chaleur_et_stress() -> void:
