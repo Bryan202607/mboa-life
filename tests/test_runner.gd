@@ -18,6 +18,7 @@ func _executer() -> void:
 	_test_mobile_money()
 	_test_tontine_et_credit()
 	_test_radio()
+	_test_reunion_famille()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -136,6 +137,24 @@ func _test_radio() -> void:
 	recharge.radio.setup(stations)
 	recharge.importer(data)
 	_verifier(recharge.radio.station_courante()["nom"] == "FM Deux", "Sauvegarde de la station radio")
+
+
+func _test_reunion_famille() -> void:
+	var state = GameStateScript.new()
+	var resultat: Dictionary = state.reunion_famille("aider")
+	_verifier(resultat["ok"] and state.wallet.solde == 14500 and state.reputation.famille == 10 and state.stress.niveau == 10, "Réunion familial aider")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_reunion_jour == 1, "Sauvegarde de la réunion")
+	resultat = state.reunion_famille("refuser")
+	_verifier(not resultat["ok"] and state.wallet.solde == 14500, "Réunion unique par jour")
+	state.jour = 2
+	resultat = state.reunion_famille("refuser")
+	_verifier(resultat["ok"] and state.reputation.famille == 0 and state.stress.niveau == 15, "Réunion refuser le jour suivant")
+	var autre = GameStateScript.new()
+	resultat = autre.reunion_famille("inconnu")
+	_verifier(not resultat["ok"], "Posture de réunion inconnue")
 
 
 func _test_chaleur_et_stress() -> void:

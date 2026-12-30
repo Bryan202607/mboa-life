@@ -16,6 +16,7 @@ const PERTE_ARNAQUE: int = 1000
 const COTISATION_TONTINE: int = 1000
 const GAINS_TONTINE: int = 4500
 const TONTINE_ETAPES: int = 3
+const COUT_REUNION: int = 500
 
 var ivresse
 var wallet
@@ -34,6 +35,7 @@ var rumeurs: Array = []
 var inventaire: Array = []
 var tontine_active: bool = false
 var tontine_contributions: int = 0
+var derniere_reunion_jour: int = 0
 
 
 func _init() -> void:
@@ -165,6 +167,36 @@ func rembourser_boutique(montant: int) -> Dictionary:
 	return {"ok": true, "message": "Remboursement de %d FCFA. Dette restante : %d FCFA." % [paiement, wallet.dette_boutique]}
 
 
+func reunion_famille(choix: String) -> Dictionary:
+	if derniere_reunion_jour == jour:
+		return {"ok": false, "message": "Tu as déjà participé à la réunion familiale aujourd’hui."}
+	var message: String = ""
+	match choix:
+		"ecouter":
+			stress.ajouter(10)
+			reputation.ajuster("famille", -5)
+			message = "Tu as écouté les comparisons avec la diaspora. Stress +10, réputation familiale -5."
+		"aider":
+			if wallet.solde < COUT_REUNION:
+				return {"ok": false, "message": "Solde insuffisant pour participer et aider."}
+			wallet.solde -= COUT_REUNION
+			reputation.ajuster("famille", 10)
+			reputation.ajuster("quartier", 5)
+			stress.reduire(10)
+			message = "Tu as participé et aidé. Réputation familiale +10, quartier +5, stress -10."
+		"refuser":
+			reputation.ajuster("famille", -10)
+			stress.ajouter(5)
+			message = "Tu as refusé poliment. Réputation familiale -10, stress +5."
+		_:
+			return {"ok": false, "message": "Posture de réunion inconnue."}
+	derniere_reunion_jour = jour
+	journal.append("Réunion familiale : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": true, "message": message}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -195,7 +227,8 @@ func exporter() -> Dictionary:
 		"inventaire": inventaire.duplicate(),
 		"tontine_active": tontine_active,
 		"tontine_contributions": tontine_contributions,
-		"radio": radio.exporter()
+		"radio": radio.exporter(),
+		"derniere_reunion_jour": derniere_reunion_jour
 	}
 
 
@@ -224,4 +257,5 @@ func importer(data: Dictionary) -> void:
 	tontine_active = bool(data.get("tontine_active", false))
 	tontine_contributions = int(data.get("tontine_contributions", 0))
 	radio.importer(data.get("radio", {}))
+	derniere_reunion_jour = int(data.get("derniere_reunion_jour", 0))
 	changed.emit()

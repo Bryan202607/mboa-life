@@ -218,6 +218,7 @@ func _menu_maison() -> void:
 		{"id": "maison_momo", "label": "Mobile Money"},
 		{"id": "maison_tontine", "label": "Tontine du quartier"},
 		{"id": "maison_radio", "label": "Radio FM locale"},
+		{"id": "maison_reunion", "label": "Réunion familiale"},
 		{"id": "maison_solidarite", "label": "Aider un voisin (entraide)"},
 		{"id": "fermer", "label": "Fermer"}
 	]
@@ -252,6 +253,16 @@ func _menu_radio() -> void:
 	hud.afficher_dialogue("Radio FM locale", texte, [
 		{"id": "radio_ecouter", "label": "Écouter le programme"},
 		{"id": "radio_changer", "label": "Changer de station"},
+		{"id": "fermer", "label": "Fermer"}
+	])
+
+
+func _menu_reunion() -> void:
+	var texte: String = "Réputation familiale : %s\nChoisis ta posture pour la réunion." % state.reputation.titre()
+	hud.afficher_dialogue("Réunion familiale", texte, [
+		{"id": "reunion_ecouter", "label": "Écouter les comparisons de la diaspora"},
+		{"id": "reunion_aider", "label": "Participer et aider (500 FCFA)"},
+		{"id": "reunion_refuser", "label": "Refuser poliment"},
 		{"id": "fermer", "label": "Fermer"}
 	])
 
@@ -340,6 +351,14 @@ func _sur_choix(id: String) -> void:
 			_menu_tontine()
 		"maison_radio":
 			_menu_radio()
+		"maison_reunion":
+			_menu_reunion()
+		"reunion_ecouter":
+			_reunion("ecouter")
+		"reunion_aider":
+			_reunion("aider")
+		"reunion_refuser":
+			_reunion("refuser")
 		"radio_ecouter":
 			_ecouter_radio()
 		"radio_changer":
@@ -410,6 +429,11 @@ func _demarrer_quete(id: String) -> void:
 
 func _definition_quete(id: String) -> Dictionary:
 	return state.quetes.definitions.get(id, {})
+
+
+func _reunion(choix: String) -> void:
+	var resultat: Dictionary = state.reunion_famille(choix)
+	_resultat("Réunion familiale", str(resultat["message"]))
 
 
 func _ecouter_radio() -> void:
