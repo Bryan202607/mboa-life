@@ -69,6 +69,13 @@
       "description": "Mets en relation deux commerces du quartier et touche une commission, avec un risque de chaleur.",
       "lieu": "zone_lien",
       "recompense": "Commission et réseau de quartier"
+    },
+    {
+      "id": "plage",
+      "titre": "Souffler à la mer",
+      "description": "Passe une après-midi à la plage pour réduire le stress, avec un petit aléa de marée en pêchant.",
+      "lieu": "plage",
+      "recompense": "Stress réduit ou petite prise de poisson"
     }
   ]
 }

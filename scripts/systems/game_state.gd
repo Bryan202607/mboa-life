@@ -41,6 +41,7 @@ var derniere_eglise_jour: int = 0
 var derniere_ceremonie_jour: int = 0
 var derniere_coiffure_jour: int = 0
 var derniere_lien_jour: int = 0
+var derniere_plage_jour: int = 0
 
 
 func _init() -> void:
@@ -360,6 +361,34 @@ func faire_lien(choix: String) -> Dictionary:
 	return {"ok": true, "message": message}
 
 
+func aller_plage(choix: String) -> Dictionary:
+	if derniere_plage_jour == jour:
+		return {"ok": false, "message": "Tu as déjà passé un après-midi à la plage aujourd’hui."}
+	var message: String = ""
+	match choix:
+		"calme":
+			stress.reduire(25)
+			reputation.ajuster("quartier", 2)
+			message = "Après-midi calme : stress -25, quartier +2."
+		"peche":
+			if jour % 2 == 0:
+				wallet.crediter(800)
+				stress.reduire(10)
+				message = "Belle prise : +800 FCFA, stress -10."
+			else:
+				stress.ajouter(5)
+				message = "Filet vide : temps perdu, stress +5."
+		_:
+			return {"ok": false, "message": "Activité de plage inconnue."}
+	derniere_plage_jour = jour
+	if quetes.est_active("plage"):
+		quetes.completer("plage")
+	journal.append("Plage : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": true, "message": message}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -396,7 +425,8 @@ func exporter() -> Dictionary:
 		"derniere_eglise_jour": derniere_eglise_jour,
 		"derniere_ceremonie_jour": derniere_ceremonie_jour,
 		"derniere_coiffure_jour": derniere_coiffure_jour,
-		"derniere_lien_jour": derniere_lien_jour
+		"derniere_lien_jour": derniere_lien_jour,
+		"derniere_plage_jour": derniere_plage_jour
 	}
 
 
@@ -431,4 +461,5 @@ func importer(data: Dictionary) -> void:
 	derniere_ceremonie_jour = int(data.get("derniere_ceremonie_jour", 0))
 	derniere_coiffure_jour = int(data.get("derniere_coiffure_jour", 0))
 	derniere_lien_jour = int(data.get("derniere_lien_jour", 0))
+	derniere_plage_jour = int(data.get("derniere_plage_jour", 0))
 	changed.emit()

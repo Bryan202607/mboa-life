@@ -23,6 +23,7 @@ func _executer() -> void:
 	_test_foi_et_marabout()
 	_test_ceremonies_et_coiffure()
 	_test_voie_grise()
+	_test_plage()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -247,6 +248,27 @@ func _test_voie_grise() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.derniere_lien_jour == 2, "Sauvegarde du lien")
+
+
+func _test_plage() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "plage", "titre": "Plage"}])
+	state.quetes.demarrer("plage")
+	var resultat: Dictionary = state.aller_plage("calme")
+	_verifier(resultat["ok"] and state.stress.niveau == 0 and state.reputation.quartier == 2 and state.quetes.statut("plage") == "TERMINÉE", "Après-midi calme")
+	resultat = state.aller_plage("calme")
+	_verifier(not resultat["ok"], "Plage unique par jour")
+	state.jour = 2
+	resultat = state.aller_plage("peche")
+	_verifier(resultat["ok"] and state.wallet.solde == 15800 and state.stress.niveau == 0, "Belle prise un jour pair")
+	state.jour = 3
+	var solde: int = state.wallet.solde
+	resultat = state.aller_plage("peche")
+	_verifier(resultat["ok"] and state.wallet.solde == solde and state.stress.niveau == 5, "Filet vide un jour impair")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_plage_jour == 3, "Sauvegarde de la plage")
 
 
 func _test_chaleur_et_stress() -> void:

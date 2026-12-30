@@ -63,6 +63,14 @@
       "lieu": "zone_lien",
       "salut": "Je fais le lien entre ceux qui ont et ceux qui veulent.",
       "secret": "Une commission bien placée peut ouvrir des portes."
+    },
+    {
+      "id": "baigneur",
+      "nom": "Baigneur S",
+      "role": "gardien de plage",
+      "lieu": "plage",
+      "salut": "La mer calme les pensées, pas les dettes.",
+      "secret": "Les marées basses cachent parfois des trésors, parfois des ennuis."
     }
   ]
 }

@@ -199,6 +199,8 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 			_menu_coiffeur()
 		"zone_lien":
 			_menu_zone_lien()
+		"plage":
+			_menu_plage()
 
 
 func _menu_lieu(location: Dictionary, options: Array) -> void:
@@ -380,6 +382,16 @@ func _menu_zone_lien() -> void:
 	_menu_lieu(lieu_courant, options)
 
 
+func _menu_plage() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("plage") and not state.quetes.terminees.has("plage"):
+		options.append({"id": "plage_demarrer", "label": "Démarrer : souffler à la mer"})
+	options.append({"id": "plage_calme", "label": "Après-midi calme (stress -25)"})
+	options.append({"id": "plage_peche", "label": "Pêche au bord de l’eau (aléa)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
 func _menu_voyage() -> void:
 	_menu_lieu(lieu_courant, [
 		{"id": "voyage_maison", "label": "Maison — 1 000 FCFA, 60 min"},
@@ -531,6 +543,12 @@ func _sur_choix(id: String) -> void:
 			_faire_lien("honnete")
 		"zone_risk":
 			_faire_lien("risk")
+		"plage_demarrer":
+			_demarrer_quete("plage")
+		"plage_calme":
+			_aller_plage("calme")
+		"plage_peche":
+			_aller_plage("peche")
 
 
 func _demarrer_quete(id: String) -> void:
@@ -757,6 +775,11 @@ func _avancer_braquage() -> void:
 			state.reputation.ajuster("quartier", -5)
 			state.notifier()
 			_resultat("Recel", "Butin recouper. La légende du quartier grandit.")
+
+
+func _aller_plage(choix: String) -> void:
+	var resultat: Dictionary = state.aller_plage(choix)
+	_resultat("Plage", str(resultat["message"]))
 
 
 func _faire_lien(choix: String) -> void:

@@ -21,11 +21,11 @@ godot --path .
 
 ## Contenu du MVP
 
-- 12 lieux : maison, marché central, bureau, maquis, carrefour, gare routière, barrage, église du réveil, marabout, mairie, salon de coiffure et zone de lien.
-- 8 PNJ avec dialogues et secrets révélés au palier **Bavard**.
+- 13 lieux : maison, marché central, bureau, maquis, carrefour, gare routière, barrage, église du réveil, marabout, mairie, salon de coiffure, zone de lien et plage.
+- 9 PNJ avec dialogues et secrets révélés au palier **Bavard**.
 - Dialogues déformés aux paliers **Arrogant**, **Titubant** et **gueule de bois**.
 - Vignette visuelle pulsée dont l’intensité suit le taux d’alcool.
-- 10 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car, entraide, réveil bruyant, fétiche du marabout, mariage express, petit boulot de coiffure et faire le lien.
+- 11 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car, entraide, réveil bruyant, fétiche du marabout, mariage express, petit boulot de coiffure, faire le lien et souffler à la mer.
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Transferts Mobile Money avec frais, coupures réseau et arnaques simulées.
 - Tontine rotative avec cotisations et gain, plus crédit boutique avec dette et remboursements.
@@ -34,6 +34,7 @@ godot --path .
 - Lieux de foi et marabout avec dons, fétiches authentiques ou arnaques.
 - Mairie avec mariages express et salon de coiffure avec petit boulot quotidien.
 - Zone de lien avec courtage informel : commission honnête ou risquée et gestion de la chaleur.
+- Plage avec après-midis calme et pêche avec aléa de marée.
 - Papiers en règle obtenus après le stage, contrôle au barrage et transports en taxi jaune partagé payant.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
 - Délestage, nuit et pluie qui réduisent la vitesse du joueur.
@@ -89,6 +90,7 @@ docs/preview-final.png    Aperçu final du MVP
 docs/preview-foi.png      Aperçu de l’église et du marabout
 docs/preview-ceremonie.png Aperçu de la mairie et du salon de coiffure
 docs/preview-lien.png     Aperçu de la zone de lien
+docs/preview-plage.png    Aperçu de la plage
 ```
 
 ## Aperçu
@@ -114,6 +116,8 @@ docs/preview-lien.png     Aperçu de la zone de lien
 ![Aperçu de la mairie et du salon de coiffure](docs/preview-ceremonie.png)
 
 ![Aperçu de la zone de lien](docs/preview-lien.png)
+
+![Aperçu de la plage](docs/preview-plage.png)
 
 ## Limites du MVP
 

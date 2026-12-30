@@ -39,14 +39,21 @@
       "id": "gare",
       "nom": "Gare routière",
       "description": "Cars de voyage, chargements impossibles et coups à préparer.",
-      "position": [500, 500],
+      "position": [480, 500],
       "couleur": [0.40, 0.75, 0.80]
+    },
+    {
+      "id": "plage",
+      "nom": "Plage",
+      "description": "Mer, sable et après-midis pour souffler. La pêche a ses aléas.",
+      "position": [650, 500],
+      "couleur": [0.35, 0.75, 0.90]
     },
     {
       "id": "barrage",
       "nom": "Barrage Nord",
       "description": "Contrôle des papiers et billets de motivation.",
-      "position": [800, 500],
+      "position": [850, 500],
       "couleur": [0.65, 0.65, 0.65]
     },
     {
