@@ -1,0 +1,24 @@
+{
+  "items": {
+    "biere": {
+      "nom": "Bière locale",
+      "prix": 1000,
+      "alcool": 18.0
+    },
+    "vin": {
+      "nom": "Vin de palme",
+      "prix": 1500,
+      "alcool": 25.0
+    },
+    "frelate": {
+      "nom": "Alcool frelaté",
+      "prix": 800,
+      "alcool": 40.0
+    },
+    "poisson": {
+      "nom": "Poisson braisé",
+      "prix": 2000,
+      "alcool": 0.0
+    }
+  }
+}

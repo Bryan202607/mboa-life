@@ -1,0 +1,64 @@
+{
+  "stations": [
+    {
+      "id": "fm_saturee",
+      "nom": "FM Saturée",
+      "programmes": [
+        {
+          "debut": 6,
+          "fin": 12,
+          "titre": "Matin des klaxons",
+          "texte": "Infos satiriques : le carrefour est à l’arrêt, les vendeurs font le plein de clients. Dédicace pour ceux qui courent en bendskin."
+        },
+        {
+          "debut": 12,
+          "fin": 18,
+          "titre": "Marché en direct",
+          "texte": "Le poisson braisé monte, le piment baisse, et la boutiquière annonce une promotion sur le crédit."
+        },
+        {
+          "debut": 18,
+          "fin": 22,
+          "titre": "Maquis FM",
+          "texte": "Musique à fond et dédicaces entre potes. Publicité absurde : le groupe électrogène qui tousse mais qui chante."
+        },
+        {
+          "debut": 22,
+          "fin": 6,
+          "titre": "Nuit des générateurs",
+          "texte": "Délestage programmé, rumeurs de quartier et veilleuses des téléphones. Bonne nuit à ceux qui rentrent titubants."
+        }
+      ]
+    },
+    {
+      "id": "fm_diaspora",
+      "nom": "FM Diaspora",
+      "programmes": [
+        {
+          "debut": 6,
+          "fin": 12,
+          "titre": "Succès à l’étranger",
+          "texte": "Les cousins de la diaspora racontent leur réussite. Le quartier écoute, compare et prépare la prochaine réunion familiale."
+        },
+        {
+          "debut": 12,
+          "fin": 18,
+          "titre": "Conseils de grand type",
+          "texte": "Français soutenu, dossiers qui traînent et CV parfaits. La radio rappelle qu’un stage non payé reste un stage."
+        },
+        {
+          "debut": 18,
+          "fin": 22,
+          "titre": "Soirée entre deux continents",
+          "texte": "Appels depuis l’exil et messages vocaux. La musique change de rythme, mais le maquis reste le point de rencontre."
+        },
+        {
+          "debut": 22,
+          "fin": 6,
+          "titre": "Nuit sans fuseau",
+          "texte": "Dédicaces nocturnes et nouvelles du village. Personne ne dort vraiment quand la diaspora appelle."
+        }
+      ]
+    }
+  ]
+}

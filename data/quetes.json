@@ -1,0 +1,102 @@
+{
+  "quetes": [
+    {
+      "id": "stage",
+      "titre": "Stage non payé",
+      "description": "CV, entretien, trois journées et un salaire en retard chez Bâton & Fils.",
+      "lieu": "bureau",
+      "recompense": "5 000 FCFA et réputation familiale"
+    },
+    {
+      "id": "poisson",
+      "titre": "Le poisson du marché",
+      "description": "Achète au marché central et revends au carrefour avant la péremption.",
+      "lieu": "marche",
+      "recompense": "Marge de revente et réputation de finaud"
+    },
+    {
+      "id": "maquis",
+      "titre": "La tournée qui dérape",
+      "description": "Trois verres au maquis, puis une embrouille à calmer ou à escalader.",
+      "lieu": "maquis",
+      "recompense": "Réputation ou trou noir"
+    },
+    {
+      "id": "braquage",
+      "titre": "Le coup du car de ligne",
+      "description": "Repérage, casse et recel. La chaleur policière augmente à chaque étape.",
+      "lieu": "gare",
+      "recompense": "20 000 FCFA mais beaucoup de chaleur"
+    },
+    {
+      "id": "solidarite",
+      "titre": "Entraide de quartier",
+      "description": "Aide un voisin, réduit le stress et renforce la solidarité.",
+      "lieu": "maison",
+      "recompense": "Stress réduit et réputation de quartier"
+    },
+    {
+      "id": "reveil",
+      "titre": "Le réveil bruyant",
+      "description": "Assiste à un réveil à l’église, donne ou refuse, et observe l’effet sur ta paix intérieure.",
+      "lieu": "eglise",
+      "recompense": "Paix intérieure ou pression sociale"
+    },
+    {
+      "id": "fetiche",
+      "titre": "Le fétiche du marabout",
+      "description": "Achète un fétiche au marabout et découvre s’il apporte de la chance ou s’il s’agit d’une arnaque.",
+      "lieu": "marabout",
+      "recompense": "Buff de chance ou arnaque"
+    },
+    {
+      "id": "mariage",
+      "titre": "Mariage express",
+      "description": "Paie la cérémonie à la mairie, invite la famille et choisis le ton de la fête.",
+      "lieu": "mairie",
+      "recompense": "Réputation familiale ou stress"
+    },
+    {
+      "id": "coiffure",
+      "titre": "Petit boulot de coiffure",
+      "description": "Travaille au salon de coiffure pour gagner un petit salaire et rencontrer le quartier.",
+      "lieu": "coiffeur",
+      "recompense": "Petits gains et relations de quartier"
+    },
+    {
+      "id": "lien",
+      "titre": "Faire le lien",
+      "description": "Mets en relation deux commerces du quartier et touche une commission, avec un risque de chaleur.",
+      "lieu": "zone_lien",
+      "recompense": "Commission et réseau de quartier"
+    },
+    {
+      "id": "plage",
+      "titre": "Souffler à la mer",
+      "description": "Passe une après-midi à la plage pour réduire le stress, avec un petit aléa de marée en pêchant.",
+      "lieu": "plage",
+      "recompense": "Stress réduit ou petite prise de poisson"
+    },
+    {
+      "id": "deuil",
+      "titre": "Funérailles express",
+      "description": "Participe à une cérémonie de deuil à la mairie : don, aide ou refus, avec des effets sur la solidarité du quartier.",
+      "lieu": "mairie",
+      "recompense": "Solidarité de quartier ou pression sociale"
+    },
+    {
+      "id": "marche_nuit",
+      "titre": "Le marché de nuit",
+      "description": "Fais une affaire rapide ou attends la bonne nuit au marché de nuit, avec un risque de perte.",
+      "lieu": "marche_nuit",
+      "recompense": "Gain ou perte selon le moment"
+    },
+    {
+      "id": "voiture",
+      "titre": "Ma première voiture",
+      "description": "Économise 50 000 FCFA et achète une voiture au concessionnaire pour voyager moins cher et plus vite.",
+      "lieu": "concessionnaire",
+      "recompense": "Voiture personnelle et trajets réduits"
+    }
+  ]
+}

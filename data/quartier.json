@@ -1,0 +1,109 @@
+{
+  "lieux": [
+    {
+      "id": "maison",
+      "nom": "Maison",
+      "description": "Ta cour, ton lit et les réunions de famille.",
+      "position": [120, 160],
+      "couleur": [0.95, 0.75, 0.25]
+    },
+    {
+      "id": "marche",
+      "nom": "Marché central",
+      "description": "Poisson braisé, fruits et négociation permanente.",
+      "position": [330, 160],
+      "couleur": [0.35, 0.75, 0.45]
+    },
+    {
+      "id": "marche_nuit",
+      "nom": "Marché de Nuit",
+      "description": "Vendeurs nocturnes, bonnes affaires et rumeurs de quartier.",
+      "position": [500, 160],
+      "couleur": [0.85, 0.45, 0.75]
+    },
+    {
+      "id": "bureau",
+      "nom": "Bâton & Fils",
+      "description": "Un stage, des dossiers qui traînent et un salaire en retard.",
+      "position": [680, 160],
+      "couleur": [0.45, 0.60, 0.90]
+    },
+    {
+      "id": "maquis",
+      "nom": "Maquis du Patriote",
+      "description": "Bières, vin de palme, sono à fond et embrouilles de comptoir.",
+      "position": [850, 160],
+      "couleur": [0.90, 0.35, 0.35]
+    },
+    {
+      "id": "concessionnaire",
+      "nom": "Concessionnaire",
+      "description": "Voitures d’occasion, papiers et trajets plus rapides.",
+      "position": [120, 500],
+      "couleur": [0.60, 0.60, 0.65]
+    },
+    {
+      "id": "carrefour",
+      "nom": "Carrefour Ekoune",
+      "description": "Embouteillage saturé et revente au detail.",
+      "position": [280, 500],
+      "couleur": [0.75, 0.50, 0.85]
+    },
+    {
+      "id": "gare",
+      "nom": "Gare routière",
+      "description": "Cars de voyage, chargements impossibles et coups à préparer.",
+      "position": [480, 500],
+      "couleur": [0.40, 0.75, 0.80]
+    },
+    {
+      "id": "plage",
+      "nom": "Plage",
+      "description": "Mer, sable et après-midis pour souffler. La pêche a ses aléas.",
+      "position": [650, 500],
+      "couleur": [0.35, 0.75, 0.90]
+    },
+    {
+      "id": "barrage",
+      "nom": "Barrage Nord",
+      "description": "Contrôle des papiers et billets de motivation.",
+      "position": [850, 500],
+      "couleur": [0.65, 0.65, 0.65]
+    },
+    {
+      "id": "eglise",
+      "nom": "Église du Réveil",
+      "description": "Réveils bruyants, gospel à fond et dons encouragés.",
+      "position": [300, 330],
+      "couleur": [0.85, 0.75, 0.95]
+    },
+    {
+      "id": "marabout",
+      "nom": "Marabout",
+      "description": "Fétiches mystérieux, buffs de chance et arnaques possibles.",
+      "position": [850, 330],
+      "couleur": [0.55, 0.45, 0.35]
+    },
+    {
+      "id": "mairie",
+      "nom": "Mairie",
+      "description": "Mariages express, dossiers et cérémonies rapides.",
+      "position": [120, 330],
+      "couleur": [0.75, 0.75, 0.75]
+    },
+    {
+      "id": "coiffeur",
+      "nom": "Salon de Coiffure",
+      "description": "Petits boulots, coiffure et relations de quartier.",
+      "position": [480, 330],
+      "couleur": [0.95, 0.55, 0.65]
+    },
+    {
+      "id": "zone_lien",
+      "nom": "Zone de Lien",
+      "description": "Courtage informel, commissions et réseaux de quartier.",
+      "position": [650, 330],
+      "couleur": [0.45, 0.65, 0.45]
+    }
+  ]
+}

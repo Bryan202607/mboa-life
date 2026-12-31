@@ -1,0 +1,92 @@
+{
+  "pnjs": [
+    {
+      "id": "awa",
+      "nom": "Awa",
+      "role": "marchande",
+      "lieu": "marche",
+      "salut": "Poisson frais ! Achète, négocie, mais achète.",
+      "secret": "Le poisson du carrefour paie double avant la délestage."
+    },
+    {
+      "id": "koumi",
+      "nom": "Koumi",
+      "role": "patron du maquis",
+      "lieu": "maquis",
+      "salut": "Assieds-toi, la tournée t’attend.",
+      "secret": "Un alcool frelaté peut te faire faire un trou noir."
+    },
+    {
+      "id": "essomba",
+      "nom": "M. Essomba",
+      "role": "patron",
+      "lieu": "bureau",
+      "salut": "Ton CV est sur mon bureau. Ton stage aussi.",
+      "secret": "Le salaire arrive toujours en retard, mais il arrive."
+    },
+    {
+      "id": "pasteur",
+      "nom": "Pasteur K",
+      "role": "prédicateur",
+      "lieu": "eglise",
+      "salut": "Le réveil est bruyant, mais la foi aussi.",
+      "secret": "Les dons sont particulièrement encouragés pendant les réveils."
+    },
+    {
+      "id": "marabout_b",
+      "nom": "Marabout B",
+      "role": "féticheur",
+      "lieu": "marabout",
+      "salut": "Un fétiche pour ta chance, mais pas pour ta poche.",
+      "secret": "Certains fétiches sont de simples arnaques."
+    },
+    {
+      "id": "mairesse",
+      "nom": "Mairesse A",
+      "role": "officier d’état civil",
+      "lieu": "mairie",
+      "salut": "Mariage express ou dossier qui traîne.",
+      "secret": "Mariages, deuils : la communauté s’organise quand les frais sont réglés."
+    },
+    {
+      "id": "coiffeur_j",
+      "nom": "Coiffeur J",
+      "role": "coiffeur",
+      "lieu": "coiffeur",
+      "salut": "Coupe rapide, petit boulot pour les potes.",
+      "secret": "Les pourboires font baisser le stress."
+    },
+    {
+      "id": "passeur",
+      "nom": "Passeur M",
+      "role": "courtier informel",
+      "lieu": "zone_lien",
+      "salut": "Je fais le lien entre ceux qui ont et ceux qui veulent.",
+      "secret": "Une commission bien placée peut ouvrir des portes."
+    },
+    {
+      "id": "baigneur",
+      "nom": "Baigneur S",
+      "role": "gardien de plage",
+      "lieu": "plage",
+      "salut": "La mer calme les pensées, pas les dettes.",
+      "secret": "Les marées basses cachent parfois des trésors, parfois des ennuis."
+    },
+    {
+      "id": "nuit_a",
+      "nom": "Nuit A",
+      "role": "vendeuse de nuit",
+      "lieu": "marche_nuit",
+      "salut": "La nuit, les prix changent et les rumeurs aussi.",
+      "secret": "Les marchands de nuit acceptent les Mobile Money même quand le réseau coupe."
+    },
+    {
+      "id": "concessionnaire",
+      "nom": "Concessionnaire K",
+      "role": "vendeur de voitures",
+      "lieu": "concessionnaire",
+      "salut": "Une voiture pour rouler libre, pas pour faire le beau.",
+      "secret": "Les voitures d’occasion ont parfois des papiers qui traînent."
+    }
+  ]
+}

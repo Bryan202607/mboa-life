@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Installer Godot 4.3
+        run: |
+          curl -L --fail --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot
+          ln -sf /tmp/godot/Godot_v4.3-stable_linux.x86_64 /tmp/godot/godot
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+      - name: Installer les templates d’export
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -L --fail --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot-templates.tpz
+          unzip -j -o /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+      - name: Installer le SDK Android debug
+        run: |
+          mkdir -p "$HOME/android-sdk/build-tools" "$HOME/android-sdk/platforms" /tmp/android-ci
+          curl -L --fail --retry 3 https://dl.google.com/android/repository/build-tools_r29.0.3-linux.zip -o /tmp/android-ci/build-tools.zip
+          unzip -q -o /tmp/android-ci/build-tools.zip -d /tmp/android-ci/build-tools
+          mv /tmp/android-ci/build-tools/android-10 "$HOME/android-sdk/build-tools/29.0.3"
+          curl -L --fail --retry 3 https://dl.google.com/android/repository/platform-tools_r37.0.4-linux.zip -o /tmp/android-ci/platform-tools.zip
+          unzip -q -o /tmp/android-ci/platform-tools.zip -d "$HOME/android-sdk"
+          curl -L --fail --retry 3 https://dl.google.com/android/repository/platform-29_r05.zip -o /tmp/android-ci/platform-29.zip
+          unzip -q -o /tmp/android-ci/platform-29.zip -d /tmp/android-ci/platform
+          mv /tmp/android-ci/platform/android-10 "$HOME/android-sdk/platforms/android-29"
+          echo "$HOME/android-sdk/build-tools/29.0.3" >> "$GITHUB_PATH"
+      - name: Importer le projet
+        run: godot --headless --path . --editor --import
+      - name: Configurer Godot pour Android debug
+        run: |
+          file="$HOME/.config/godot/editor_settings-4.3.tres"
+          if [ ! -f "$file" ]; then
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$file"
+          fi
+          set_setting() {
+            key="$1"
+            value="$2"
+            if grep -q "^${key} =" "$file"; then
+              sed -i "s#^${key} = .*#${key} = \"$value\"#" "$file"
+            else
+              printf '%s = "%s"\n' "$key" "$value" >> "$file"
+            fi
+          }
+          set_setting "export/android/java_sdk_path" "$JAVA_HOME"
+          set_setting "export/android/android_sdk_path" "$HOME/android-sdk"
+          set_setting "export/android/debug_keystore" "$HOME/.local/share/godot/keystores/debug.keystore"
+          set_setting "export/android/debug_keystore_user" "androiddebugkey"
+          set_setting "export/android/debug_keystore_pass" "android"
+          mkdir -p "$HOME/.local/share/godot/keystores"
+          if [ ! -f "$HOME/.local/share/godot/keystores/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.local/share/godot/keystores/debug.keystore" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          fi
+      - name: Valider les fichiers JSON
+        run: |
+          python3 -m json.tool data/quartier.json > /dev/null
+          python3 -m json.tool data/pnj.json > /dev/null
+          python3 -m json.tool data/items.json > /dev/null
+          python3 -m json.tool data/quetes.json > /dev/null
+          python3 -m json.tool data/radio.json > /dev/null
+      - name: Exécuter les tests
+        run: godot --headless --path . --script res://tests/test_runner.gd
+      - name: Builder Linux
+        run: |
+          mkdir -p build/linux
+          godot --headless --path . --export-release "Linux" build/linux/mboa-life.x86_64
+      - name: Builder Windows
+        run: |
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/mboa-life.exe
+      - name: Smoke test Linux
+        run: ./build/linux/mboa-life.x86_64 --headless --quit-after 30
+      - name: Builder Android debug
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/mboa-life.apk
+      - name: Verifier APK Android
+        run: apksigner verify --verbose build/android/mboa-life.apk
+      - name: Archiver les builds
+        run: |
+          python3 - <<'PY'
+          import shutil
+          shutil.make_archive('build/mboa-life-linux', 'zip', 'build/linux')
+          shutil.make_archive('build/mboa-life-windows', 'zip', 'build/windows')
+          shutil.make_archive('build/mboa-life-android', 'zip', 'build/android')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mboa-life-pc
+          path: |
+            build/mboa-life-linux.zip
+            build/mboa-life-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mboa-life-android
+          path: |
+            build/android/mboa-life.apk
+            build/mboa-life-android.zip
