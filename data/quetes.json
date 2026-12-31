@@ -83,6 +83,13 @@
       "description": "Participe à une cérémonie de deuil à la mairie : don, aide ou refus, avec des effets sur la solidarité du quartier.",
       "lieu": "mairie",
       "recompense": "Solidarité de quartier ou pression sociale"
+    },
+    {
+      "id": "marche_nuit",
+      "titre": "Le marché de nuit",
+      "description": "Fais une affaire rapide ou attends la bonne nuit au marché de nuit, avec un risque de perte.",
+      "lieu": "marche_nuit",
+      "recompense": "Gain ou perte selon le moment"
     }
   ]
 }

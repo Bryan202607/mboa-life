@@ -180,6 +180,8 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 			_menu_maison()
 		"marche":
 			_menu_marche()
+		"marche_nuit":
+			_menu_marche_nuit()
 		"bureau":
 			_menu_bureau()
 		"maquis":
@@ -285,6 +287,16 @@ func _menu_marche() -> void:
 	options.append({"id": "marche_acheter", "label": "Acheter un poisson braisé"})
 	options.append({"id": "marche_credit_riz", "label": "Acheter du riz à crédit (1 000 FCFA)"})
 	options.append({"id": "marche_remboursement", "label": "Rembourser la boutiquière (1 000 FCFA)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_marche_nuit() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("marche_nuit") and not state.quetes.terminees.has("marche_nuit"):
+		options.append({"id": "nuit_demarrer", "label": "Démarrer : le marché de nuit"})
+	options.append({"id": "nuit_rapid", "label": "Affaire rapide (+1 200 FCFA, stress +5)"})
+	options.append({"id": "nuit_patient", "label": "Attendre la bonne nuit (gain ou perte)"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
 
@@ -481,6 +493,12 @@ func _sur_choix(id: String) -> void:
 			_demarrer_quete("poisson")
 		"marche_acheter":
 			_acheter_poisson()
+		"nuit_demarrer":
+			_demarrer_quete("marche_nuit")
+		"nuit_rapid":
+			_vendre_marche_nuit("rapid")
+		"nuit_patient":
+			_vendre_marche_nuit("patient")
 		"marche_credit_riz":
 			_acheter_riz_credit()
 		"marche_remboursement":
@@ -656,6 +674,11 @@ func _solidarite() -> void:
 	state.quetes.completer("solidarite")
 	state.notifier()
 	_resultat("Entraide de quartier", "Tu as aidé un voisin. Stress réduit et solidarité renforcée.")
+
+
+func _vendre_marche_nuit(choix: String) -> void:
+	var resultat: Dictionary = state.vendre_marche_nuit(choix)
+	_resultat("Marché de Nuit", str(resultat["message"]))
 
 
 func _acheter_poisson() -> void:

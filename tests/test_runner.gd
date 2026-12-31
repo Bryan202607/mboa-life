@@ -27,6 +27,7 @@ func _executer() -> void:
 	_test_plage()
 	_test_pnj_et_tenue()
 	_test_funerailles()
+	_test_marche_nuit()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -309,6 +310,27 @@ func _test_funerailles() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.derniere_funerailles_jour == 3, "Sauvegarde des funérailles")
+
+
+func _test_marche_nuit() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "marche_nuit", "titre": "Nuit"}])
+	state.quetes.demarrer("marche_nuit")
+	var resultat: Dictionary = state.vendre_marche_nuit("rapid")
+	_verifier(resultat["ok"] and state.wallet.solde == 16200 and state.stress.niveau == 25 and state.reputation.quartier == 2 and state.quetes.statut("marche_nuit") == "TERMINÉE", "Affaire rapide")
+	resultat = state.vendre_marche_nuit("patient")
+	_verifier(not resultat["ok"], "Affaire unique par jour")
+	state.jour = 2
+	resultat = state.vendre_marche_nuit("patient")
+	_verifier(resultat["ok"] and state.wallet.solde == 18200 and state.stress.niveau == 20 and state.reputation.quartier == 4, "Bonne nuit un jour pair")
+	state.jour = 3
+	var solde: int = state.wallet.solde
+	resultat = state.vendre_marche_nuit("patient")
+	_verifier(not resultat["ok"] and state.wallet.solde == solde - 500 and state.stress.niveau == 30, "Mauvaise affaire un jour impair")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_marche_nuit_jour == 3, "Sauvegarde du marché de nuit")
 
 
 func _test_chaleur_et_stress() -> void:

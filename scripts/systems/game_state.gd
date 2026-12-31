@@ -44,6 +44,7 @@ var derniere_lien_jour: int = 0
 var derniere_plage_jour: int = 0
 var tenue: String = "normale"
 var derniere_funerailles_jour: int = 0
+var derniere_marche_nuit_jour: int = 0
 
 
 func _init() -> void:
@@ -433,6 +434,39 @@ func funerailles_express(choix: String) -> Dictionary:
 	return {"ok": true, "message": message}
 
 
+func vendre_marche_nuit(choix: String) -> Dictionary:
+	if derniere_marche_nuit_jour == jour:
+		return {"ok": false, "message": "Tu as déjà fait une affaire au marché de nuit aujourd’hui."}
+	var message: String = ""
+	var succes: bool = true
+	match choix:
+		"rapid":
+			wallet.crediter(1200)
+			stress.ajouter(5)
+			reputation.ajuster("quartier", 2)
+			message = "Affaire rapide : +1 200 FCFA, stress +5, quartier +2."
+		"patient":
+			if jour % 2 == 0:
+				wallet.crediter(2000)
+				stress.reduire(5)
+				reputation.ajuster("quartier", 2)
+				message = "Bonne nuit : +2 000 FCFA, stress -5, quartier +2."
+			else:
+				wallet.solde = maxi(0, wallet.solde - 500)
+				stress.ajouter(10)
+				message = "Mauvaise affaire : -500 FCFA, stress +10."
+				succes = false
+		_:
+			return {"ok": false, "message": "Type d’affaire inconnu."}
+	derniere_marche_nuit_jour = jour
+	if quetes.est_active("marche_nuit"):
+		quetes.completer("marche_nuit")
+	journal.append("Marché de nuit : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": succes, "message": message}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -472,7 +506,8 @@ func exporter() -> Dictionary:
 		"derniere_lien_jour": derniere_lien_jour,
 		"derniere_plage_jour": derniere_plage_jour,
 		"tenue": tenue,
-		"derniere_funerailles_jour": derniere_funerailles_jour
+		"derniere_funerailles_jour": derniere_funerailles_jour,
+		"derniere_marche_nuit_jour": derniere_marche_nuit_jour
 	}
 
 
@@ -510,4 +545,5 @@ func importer(data: Dictionary) -> void:
 	derniere_plage_jour = int(data.get("derniere_plage_jour", 0))
 	tenue = str(data.get("tenue", "normale"))
 	derniere_funerailles_jour = int(data.get("derniere_funerailles_jour", 0))
+	derniere_marche_nuit_jour = int(data.get("derniere_marche_nuit_jour", 0))
 	changed.emit()

@@ -21,12 +21,12 @@ godot --path .
 
 ## Contenu du MVP
 
-- 13 lieux : maison, marché central, bureau, maquis, carrefour, gare routière, barrage, église du réveil, marabout, mairie, salon de coiffure, zone de lien et plage.
-- 9 PNJ avec dialogues et secrets révélés au palier **Bavard**.
+- 14 lieux : maison, marché central, marché de nuit, bureau, maquis, carrefour, gare routière, barrage, église du réveil, marabout, mairie, salon de coiffure, zone de lien et plage.
+- 10 PNJ avec dialogues et secrets révélés au palier **Bavard**.
 - PNJ réactifs à l’heure, à la tenue, au solde et à l’ivresse, avec tenue chic achetable au salon.
 - Dialogues déformés aux paliers **Arrogant**, **Titubant** et **gueule de bois**.
 - Vignette visuelle pulsée dont l’intensité suit le taux d’alcool.
-- 12 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car, entraide, réveil bruyant, fétiche du marabout, mariage express, petit boulot de coiffure, faire le lien, souffler à la mer et funérailles express.
+- 13 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car, entraide, réveil bruyant, fétiche du marabout, mariage express, petit boulot de coiffure, faire le lien, souffler à la mer, funérailles express et marché de nuit.
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Transferts Mobile Money avec frais, coupures réseau et arnaques simulées.
 - Tontine rotative avec cotisations et gain, plus crédit boutique avec dette et remboursements.
@@ -37,6 +37,7 @@ godot --path .
 - Zone de lien avec courtage informel : commission honnête ou risquée et gestion de la chaleur.
 - Plage avec après-midis calme et pêche avec aléa de marée.
 - Mairie avec funérailles express : don, aide communautaire ou refus, une fois par jour.
+- Marché de nuit avec affaires rapides ou attente de la bonne nuit, avec gains ou pertes.
 - Papiers en règle obtenus après le stage, contrôle au barrage et transports en taxi jaune partagé payant.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
 - Délestage, nuit et pluie qui réduisent la vitesse du joueur.
@@ -95,6 +96,7 @@ docs/preview-lien.png     Aperçu de la zone de lien
 docs/preview-plage.png    Aperçu de la plage
 docs/preview-pnj.png      Aperçu des PNJ réactifs
 docs/preview-deuil.png    Aperçu des funérailles express
+docs/preview-nuit.png     Aperçu du marché de nuit
 ```
 
 ## Aperçu
@@ -126,6 +128,8 @@ docs/preview-deuil.png    Aperçu des funérailles express
 ![Aperçu des PNJ réactifs](docs/preview-pnj.png)
 
 ![Aperçu des funérailles express](docs/preview-deuil.png)
+
+![Aperçu du marché de nuit](docs/preview-nuit.png)
 
 ## Limites du MVP
 

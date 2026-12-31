@@ -71,6 +71,14 @@
       "lieu": "plage",
       "salut": "La mer calme les pensées, pas les dettes.",
       "secret": "Les marées basses cachent parfois des trésors, parfois des ennuis."
+    },
+    {
+      "id": "nuit_a",
+      "nom": "Nuit A",
+      "role": "vendeuse de nuit",
+      "lieu": "marche_nuit",
+      "salut": "La nuit, les prix changent et les rumeurs aussi.",
+      "secret": "Les marchands de nuit acceptent les Mobile Money même quand le réseau coupe."
     }
   ]
 }
