@@ -79,6 +79,14 @@
       "lieu": "marche_nuit",
       "salut": "La nuit, les prix changent et les rumeurs aussi.",
       "secret": "Les marchands de nuit acceptent les Mobile Money même quand le réseau coupe."
+    },
+    {
+      "id": "concessionnaire",
+      "nom": "Concessionnaire K",
+      "role": "vendeur de voitures",
+      "lieu": "concessionnaire",
+      "salut": "Une voiture pour rouler libre, pas pour faire le beau.",
+      "secret": "Les voitures d’occasion ont parfois des papiers qui traînent."
     }
   ]
 }

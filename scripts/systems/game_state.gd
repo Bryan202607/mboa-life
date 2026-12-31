@@ -45,6 +45,12 @@ var derniere_plage_jour: int = 0
 var tenue: String = "normale"
 var derniere_funerailles_jour: int = 0
 var derniere_marche_nuit_jour: int = 0
+var voiture_achetee: bool = false
+var derniere_change_jour: int = 0
+var ardoises: Array = []
+var cv_complet: bool = false
+var entretien_reussi: bool = false
+var complice_recrute: bool = false
 
 
 func _init() -> void:
@@ -223,16 +229,33 @@ func montrer_papiers() -> Dictionary:
 	return {"ok": true, "message": "Papiers acceptés. Chaleur : %s." % chaleur.statut()}
 
 
-func voyager(cout: int, minutes: int) -> Dictionary:
+func voyager(cout: int, minutes: int, mode: String = "taxi") -> Dictionary:
 	if cout < 0 or minutes <= 0:
 		return {"ok": false, "message": "Trajet invalide."}
-	if not wallet.debiter(cout):
+	var cout_reel: int = cout
+	var minutes_reelles: int = minutes
+	if voiture_achetee and mode == "taxi":
+		cout_reel = int(cout * 0.5)
+		minutes_reelles = maxi(15, minutes - 30)
+	if not wallet.debiter(cout_reel):
 		return {"ok": false, "message": "Solde insuffisant pour le transport."}
-	avancer_temps(minutes)
-	journal.append("Trajet en taxi jaune partagé")
-	message_emise.emit("Trajet en taxi jaune partagé : %d FCFA, %d min." % [cout, minutes])
+	avancer_temps(minutes_reelles)
+	if mode == "bendskin" and jour % 2 != 0:
+		chaleur.ajouter(10)
+		stress.ajouter(10)
+		journal.append("Accident de bendskin")
+		message_emise.emit("Accident de bendskin : chaleur +10, stress +10.")
+		changed.emit()
+		return {"ok": false, "message": "Accident de bendskin : chaleur +10, stress +10."}
+	var nom_mode: String = "taxi jaune partagé"
+	if mode == "bendskin":
+		nom_mode = "bendskin"
+	elif mode == "car":
+		nom_mode = "car de voyage"
+	journal.append("Trajet : " + nom_mode)
+	message_emise.emit("Trajet en %s : %d FCFA, %d min." % [nom_mode, cout_reel, minutes_reelles])
 	changed.emit()
-	return {"ok": true, "message": "Trajet en taxi jaune partagé : %d FCFA, %d min." % [cout, minutes]}
+	return {"ok": true, "message": "Trajet en %s : %d FCFA, %d min." % [nom_mode, cout_reel, minutes_reelles]}
 
 
 func assister_reveil(don: bool) -> Dictionary:
@@ -467,6 +490,98 @@ func vendre_marche_nuit(choix: String) -> Dictionary:
 	return {"ok": succes, "message": message}
 
 
+func acheter_voiture() -> Dictionary:
+	if voiture_achetee:
+		return {"ok": false, "message": "Tu as déjà une voiture."}
+	if wallet.solde < 50000:
+		return {"ok": false, "message": "Solde insuffisant pour acheter une voiture."}
+	wallet.solde -= 50000
+	voiture_achetee = true
+	reputation.ajuster("quartier", 10)
+	journal.append("Voiture achetée")
+	message_emise.emit("Voiture achetée pour 50 000 FCFA. Trajets taxi réduits.")
+	if quetes.est_active("voiture"):
+		quetes.completer("voiture")
+	changed.emit()
+	return {"ok": true, "message": "Voiture achetée pour 50 000 FCFA. Trajets taxi réduits."}
+
+
+func changer_gros_billets() -> Dictionary:
+	if derniere_change_jour == jour:
+		return {"ok": false, "message": "Tu as déjà changé tes billets aujourd’hui."}
+	if wallet.solde < 10000:
+		return {"ok": false, "message": "Tu n’as pas assez de gros billets."}
+	derniere_change_jour = jour
+	if jour % 2 == 0:
+		wallet.solde -= 1000
+		journal.append("Monnaie introuvable")
+		message_emise.emit("Monnaie introuvable : 1 000 FCFA perdus en change.")
+		changed.emit()
+		return {"ok": false, "message": "Monnaie introuvable : 1 000 FCFA perdus en change."}
+	journal.append("Change de billets")
+	message_emise.emit("Change effectué sans perte.")
+	changed.emit()
+	return {"ok": true, "message": "Change effectué sans perte."}
+
+
+func noter_ardoise(texte: String) -> void:
+	ardoises.append("Jour %d : %s" % [jour, texte])
+	message_emise.emit("Ardoise notée.")
+	changed.emit()
+
+
+func effacer_ardoises() -> void:
+	ardoises.clear()
+	changed.emit()
+
+
+func remplir_cv() -> Dictionary:
+	if cv_complet:
+		return {"ok": false, "message": "Ton CV est déjà rempli."}
+	cv_complet = true
+	reputation.ajuster("famille", 2)
+	journal.append("CV rempli")
+	message_emise.emit("CV rempli. Réputation familiale +2.")
+	changed.emit()
+	return {"ok": true, "message": "CV rempli. Réputation familiale +2."}
+
+
+func passer_entretien(choix: String) -> Dictionary:
+	if not cv_complet:
+		return {"ok": false, "message": "Remplis d’abord ton CV."}
+	var succes: bool = false
+	var message: String = ""
+	match choix:
+		"honnete":
+			entretien_reussi = true
+			reputation.ajuster("famille", 5)
+			succes = true
+			message = "Entretien réussi avec honnêteté. Réputation familiale +5."
+		"menteur":
+			entretien_reussi = false
+			stress.ajouter(10)
+			message = "Entretien raté : stress +10."
+		_:
+			return {"ok": false, "message": "Réponse d’entretien inconnue."}
+	journal.append("Entretien : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": succes, "message": message}
+
+
+func recruter_complice() -> Dictionary:
+	if complice_recrute:
+		return {"ok": false, "message": "Tu as déjà recruté un complice."}
+	if wallet.solde < 1000:
+		return {"ok": false, "message": "Solde insuffisant pour recruter un complice."}
+	wallet.solde -= 1000
+	complice_recrute = true
+	journal.append("Complice recruté")
+	message_emise.emit("Complice recruté pour 1 000 FCFA. La prochaine casse sera moins chaude.")
+	changed.emit()
+	return {"ok": true, "message": "Complice recruté pour 1 000 FCFA."}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -507,7 +622,13 @@ func exporter() -> Dictionary:
 		"derniere_plage_jour": derniere_plage_jour,
 		"tenue": tenue,
 		"derniere_funerailles_jour": derniere_funerailles_jour,
-		"derniere_marche_nuit_jour": derniere_marche_nuit_jour
+		"derniere_marche_nuit_jour": derniere_marche_nuit_jour,
+		"voiture_achetee": voiture_achetee,
+		"derniere_change_jour": derniere_change_jour,
+		"ardoises": ardoises.duplicate(),
+		"cv_complet": cv_complet,
+		"entretien_reussi": entretien_reussi,
+		"complice_recrute": complice_recrute
 	}
 
 
@@ -546,4 +667,10 @@ func importer(data: Dictionary) -> void:
 	tenue = str(data.get("tenue", "normale"))
 	derniere_funerailles_jour = int(data.get("derniere_funerailles_jour", 0))
 	derniere_marche_nuit_jour = int(data.get("derniere_marche_nuit_jour", 0))
+	voiture_achetee = bool(data.get("voiture_achetee", false))
+	derniere_change_jour = int(data.get("derniere_change_jour", 0))
+	ardoises = data.get("ardoises", []).duplicate()
+	cv_complet = bool(data.get("cv_complet", false))
+	entretien_reussi = bool(data.get("entretien_reussi", false))
+	complice_recrute = bool(data.get("complice_recrute", false))
 	changed.emit()

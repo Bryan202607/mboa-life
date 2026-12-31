@@ -28,6 +28,7 @@ func _executer() -> void:
 	_test_pnj_et_tenue()
 	_test_funerailles()
 	_test_marche_nuit()
+	_test_contenu_final()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -331,6 +332,64 @@ func _test_marche_nuit() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.derniere_marche_nuit_jour == 3, "Sauvegarde du marché de nuit")
+
+
+func _test_contenu_final() -> void:
+	var state = GameStateScript.new()
+	var resultat: Dictionary = state.acheter_voiture()
+	_verifier(not resultat["ok"] and not state.voiture_achetee, "Voiture refusée sans fonds")
+	state.wallet.solde = 60000
+	state.quetes.setup([{"id": "voiture", "titre": "Ma première voiture"}])
+	state.quetes.demarrer("voiture")
+	resultat = state.acheter_voiture()
+	_verifier(resultat["ok"] and state.wallet.solde == 10000 and state.voiture_achetee and state.quetes.statut("voiture") == "TERMINÉE", "Voiture achetée au concessionnaire")
+	resultat = state.acheter_voiture()
+	_verifier(not resultat["ok"] and state.wallet.solde == 10000, "Voiture unique")
+	resultat = state.voyager(1000, 60)
+	_verifier(resultat["ok"] and state.wallet.solde == 9500 and state.heure == 8 and state.minute == 30, "Voiture personnelle réduit les trajets")
+
+	var state_bendskin = GameStateScript.new()
+	resultat = state_bendskin.voyager(500, 30, "bendskin")
+	_verifier(not resultat["ok"] and state_bendskin.chaleur.points == 10 and state_bendskin.stress.niveau == 30, "Accident de bendskin un jour impair")
+	state_bendskin.jour = 2
+	resultat = state_bendskin.voyager(500, 30, "bendskin")
+	_verifier(resultat["ok"], "Bendskin sans accident un jour pair")
+
+	var state_car = GameStateScript.new()
+	resultat = state_car.voyager(1000, 120, "car")
+	_verifier(resultat["ok"] and state_car.wallet.solde == 14000 and state_car.heure == 10, "Car de voyage")
+
+	var state_change = GameStateScript.new()
+	resultat = state_change.changer_gros_billets()
+	_verifier(resultat["ok"] and state_change.wallet.solde == 15000, "Change sans perte un jour impair")
+	resultat = state_change.changer_gros_billets()
+	_verifier(not resultat["ok"], "Change unique par jour")
+	state_change.jour = 2
+	resultat = state_change.changer_gros_billets()
+	_verifier(not resultat["ok"] and state_change.wallet.solde == 14000, "Monnaie introuvable un jour pair")
+
+	var state_final = GameStateScript.new()
+	state_final.noter_ardoise("Test")
+	_verifier(state_final.ardoises.size() == 1, "Ardoise notée")
+	state_final.effacer_ardoises()
+	_verifier(state_final.ardoises.is_empty(), "Ardoises effacées")
+	resultat = state_final.passer_entretien("honnete")
+	_verifier(not resultat["ok"], "Entretien refusé sans CV")
+	resultat = state_final.remplir_cv()
+	_verifier(resultat["ok"] and state_final.cv_complet, "CV rempli")
+	resultat = state_final.passer_entretien("honnete")
+	_verifier(resultat["ok"] and state_final.entretien_reussi, "Entretien honnête réussi")
+	resultat = state_final.passer_entretien("menteur")
+	_verifier(not resultat["ok"] and not state_final.entretien_reussi and state_final.stress.niveau == 30, "Entretien menteur raté")
+	resultat = state_final.recruter_complice()
+	_verifier(resultat["ok"] and state_final.complice_recrute and state_final.wallet.solde == 14000, "Complice recruté")
+	resultat = state_final.recruter_complice()
+	_verifier(not resultat["ok"], "Complice unique")
+
+	var data: Dictionary = state_final.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.complice_recrute and recharge.cv_complet and not recharge.entretien_reussi, "Sauvegarde du contenu final")
 
 
 func _test_chaleur_et_stress() -> void:

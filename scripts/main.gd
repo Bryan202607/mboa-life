@@ -16,10 +16,14 @@ var lieu_courant: Dictionary = {}
 var blackout_en_cours: bool = false
 var fin_active: bool = false
 var temps_accumule: float = 0.0
+var musique_player: AudioStreamPlayer
+var ambiance_player: AudioStreamPlayer
+var klaxon_player: AudioStreamPlayer
 
 
 func _ready() -> void:
 	_configurer_entrees()
+	_configurer_audio()
 	state = GameStateScript.new()
 	state.changed.connect(_rafraichir)
 	state.message_emise.connect(_sur_message)
@@ -40,6 +44,26 @@ func _configurer_entrees() -> void:
 	_ajouter_action("move_down", [KEY_S, KEY_DOWN])
 	_ajouter_action("interagir", [KEY_E, KEY_ENTER])
 	_ajouter_action("fermer", [KEY_ESCAPE])
+
+
+func _configurer_audio() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	musique_player = AudioStreamPlayer.new()
+	musique_player.stream = load("res://assets/audio/musique.wav")
+	musique_player.volume_db = -18.0
+	add_child(musique_player)
+	musique_player.finished.connect(func(): musique_player.play())
+	musique_player.play()
+	ambiance_player = AudioStreamPlayer.new()
+	ambiance_player.stream = load("res://assets/audio/generateur.wav")
+	ambiance_player.volume_db = -24.0
+	add_child(ambiance_player)
+	ambiance_player.finished.connect(func(): ambiance_player.play())
+	ambiance_player.play()
+	klaxon_player = AudioStreamPlayer.new()
+	klaxon_player.stream = load("res://assets/audio/klaxon.wav")
+	add_child(klaxon_player)
 
 
 func _ajouter_action(nom: String, touches: Array) -> void:
@@ -95,6 +119,8 @@ func _actualiser_ambiance() -> void:
 	var d: bool = (h >= 18 and h < 20) or h >= 22 or h < 2
 	var p: bool = state.jour % 3 == 0
 	world.set_ambiance(n, d, p)
+	if ambiance_player:
+		ambiance_player.volume_db = -12.0 if d else -24.0
 	player.multiplicateur = 0.75 if p else 1.0
 	match state.ivresse.palier():
 		1:
@@ -175,6 +201,8 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 		hud.fermer_dialogue()
 		return
 	lieu_courant = location
+	if klaxon_player:
+		klaxon_player.play()
 	match str(location["id"]):
 		"maison":
 			_menu_maison()
@@ -182,6 +210,8 @@ func _ouvrir_lieu(location: Dictionary) -> void:
 			_menu_marche()
 		"marche_nuit":
 			_menu_marche_nuit()
+		"concessionnaire":
+			_menu_concessionnaire()
 		"bureau":
 			_menu_bureau()
 		"maquis":
@@ -233,6 +263,7 @@ func _menu_maison() -> void:
 		{"id": "maison_radio", "label": "Radio FM locale"},
 		{"id": "maison_reunion", "label": "Réunion familiale"},
 		{"id": "maison_solidarite", "label": "Aider un voisin (entraide)"},
+		{"id": "maison_ardoise", "label": "Noter une ardoise"},
 		{"id": "fermer", "label": "Fermer"}
 	]
 	if state.wallet.solde >= 100000:
@@ -287,6 +318,7 @@ func _menu_marche() -> void:
 	options.append({"id": "marche_acheter", "label": "Acheter un poisson braisé"})
 	options.append({"id": "marche_credit_riz", "label": "Acheter du riz à crédit (1 000 FCFA)"})
 	options.append({"id": "marche_remboursement", "label": "Rembourser la boutiquière (1 000 FCFA)"})
+	options.append({"id": "marche_change", "label": "Changer des gros billets"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
 
@@ -301,14 +333,33 @@ func _menu_marche_nuit() -> void:
 	_menu_lieu(lieu_courant, options)
 
 
+func _menu_concessionnaire() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("voiture") and not state.quetes.terminees.has("voiture"):
+		options.append({"id": "concessionnaire_demarrer", "label": "Démarrer : ma première voiture"})
+	options.append({"id": "concessionnaire_acheter", "label": "Acheter une voiture (50 000 FCFA)"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
 func _menu_bureau() -> void:
 	var options: Array = []
 	if not state.quetes.est_active("stage") and not state.quetes.terminees.has("stage"):
 		options.append({"id": "bureau_demarrer_stage", "label": "Postuler au stage (CV + entretien)"})
 	elif state.quetes.est_active("stage"):
 		options.append({"id": "bureau_avancer_stage", "label": "Avancer le stage"})
+	options.append({"id": "bureau_cv", "label": "Remplir son CV"})
+	options.append({"id": "bureau_entretien", "label": "Passer un entretien"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
+
+
+func _menu_entretien() -> void:
+	_menu_lieu(lieu_courant, [
+		{"id": "entretien_honnete", "label": "Répondre avec honnêteté"},
+		{"id": "entretien_menteur", "label": "Mentir pour impressionner"},
+		{"id": "fermer", "label": "Fermer"}
+	])
 
 
 func _menu_maquis() -> void:
@@ -339,6 +390,8 @@ func _menu_gare() -> void:
 		options.append({"id": "gare_demarrer_braquage", "label": "Démarrer : le coup du car de ligne"})
 	elif state.quetes.est_active("braquage"):
 		options.append({"id": "gare_avancer_braquage", "label": "Avancer le coup"})
+	if state.quetes.est_active("braquage") and not state.complice_recrute:
+		options.append({"id": "gare_complice", "label": "Recruter un complice (1 000 FCFA)"})
 	options.append({"id": "gare_voyager", "label": "Voyager en taxi jaune partagé"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
@@ -423,6 +476,8 @@ func _menu_voyage() -> void:
 		{"id": "voyage_maquis", "label": "Maquis — 1 500 FCFA, 90 min"},
 		{"id": "voyage_carrefour", "label": "Carrefour — 1 000 FCFA, 60 min"},
 		{"id": "voyage_barrage", "label": "Barrage — 1 500 FCFA, 90 min"},
+		{"id": "voyage_bendskin", "label": "Bendskin vers le maquis — 500 FCFA, 30 min, risque"},
+		{"id": "voyage_car", "label": "Car de voyage vers la plage — 1 000 FCFA, 120 min"},
 		{"id": "fermer", "label": "Fermer"}
 	])
 
@@ -453,6 +508,8 @@ func _sur_choix(id: String) -> void:
 			_charger()
 		"maison_solidarite":
 			_solidarite()
+		"maison_ardoise":
+			_noter_ardoise()
 		"maison_momo":
 			_menu_momo()
 		"maison_tontine":
@@ -499,14 +556,28 @@ func _sur_choix(id: String) -> void:
 			_vendre_marche_nuit("rapid")
 		"nuit_patient":
 			_vendre_marche_nuit("patient")
+		"concessionnaire_demarrer":
+			_demarrer_quete("voiture")
+		"concessionnaire_acheter":
+			_acheter_voiture()
 		"marche_credit_riz":
 			_acheter_riz_credit()
 		"marche_remboursement":
 			_rembourser_boutique()
+		"marche_change":
+			_changer_billets()
 		"bureau_demarrer_stage":
 			_demarrer_quete("stage")
 		"bureau_avancer_stage":
 			_avancer_stage()
+		"bureau_cv":
+			_remplir_cv()
+		"bureau_entretien":
+			_menu_entretien()
+		"entretien_honnete":
+			_passer_entretien("honnete")
+		"entretien_menteur":
+			_passer_entretien("menteur")
 		"maquis_demarrer":
 			_demarrer_quete("maquis")
 		"maquis_boire_biere":
@@ -527,6 +598,8 @@ func _sur_choix(id: String) -> void:
 			_demarrer_quete("braquage")
 		"gare_avancer_braquage":
 			_avancer_braquage()
+		"gare_complice":
+			_recruter_complice()
 		"gare_voyager":
 			_menu_voyage()
 		"voyage_maison":
@@ -539,6 +612,10 @@ func _sur_choix(id: String) -> void:
 			_voyager("carrefour", 1000, 60)
 		"voyage_barrage":
 			_voyager("barrage", 1500, 90)
+		"voyage_bendskin":
+			_voyager("maquis", 500, 30, "bendskin")
+		"voyage_car":
+			_voyager("plage", 1000, 120, "car")
 		"barrage_papiers":
 			_montrer_papiers()
 		"barrage_negocier":
@@ -676,6 +753,36 @@ func _solidarite() -> void:
 	_resultat("Entraide de quartier", "Tu as aidé un voisin. Stress réduit et solidarité renforcée.")
 
 
+func _acheter_voiture() -> void:
+	var resultat: Dictionary = state.acheter_voiture()
+	_resultat("Concessionnaire", str(resultat["message"]))
+
+
+func _changer_billets() -> void:
+	var resultat: Dictionary = state.changer_gros_billets()
+	_resultat("Marché", str(resultat["message"]))
+
+
+func _noter_ardoise() -> void:
+	state.noter_ardoise("Point de quartier")
+	_resultat("Maison", "Ardoise notée.")
+
+
+func _remplir_cv() -> void:
+	var resultat: Dictionary = state.remplir_cv()
+	_resultat("Bâton & Fils", str(resultat["message"]))
+
+
+func _passer_entretien(choix: String) -> void:
+	var resultat: Dictionary = state.passer_entretien(choix)
+	_resultat("Entretien", str(resultat["message"]))
+
+
+func _recruter_complice() -> void:
+	var resultat: Dictionary = state.recruter_complice()
+	_resultat("Gare routière", str(resultat["message"]))
+
+
 func _vendre_marche_nuit(choix: String) -> void:
 	var resultat: Dictionary = state.vendre_marche_nuit(choix)
 	_resultat("Marché de Nuit", str(resultat["message"]))
@@ -764,6 +871,7 @@ func _gerer_blackout() -> void:
 	state.rumeurs.append("Jour %d : vol et bagarre au maquis." % state.jour)
 	if state.journal.size() > 2:
 		state.journal = state.journal.slice(0, state.journal.size() - 2)
+	state.effacer_ardoises()
 	player.position = _position_lieu("maquis")
 	state.ivresse.reveiller()
 	state.notifier()
@@ -813,10 +921,14 @@ func _avancer_braquage() -> void:
 				_resultat("Casse annulée", "Trop de chaleur policière. Abandon pour ne pas finir en prison.")
 			else:
 				state.gagner(20000, "Butin du car de ligne")
-				state.chaleur.ajouter(50)
+				var heat_casse: int = 40 if state.complice_recrute else 50
+				state.chaleur.ajouter(heat_casse)
 				state.quetes.avancer("braquage")
 				state.notifier()
-				_resultat("Casse", "20 000 FCFA de butin. Chaleur : %s" % state.chaleur.statut())
+				var message_casse: String = "20 000 FCFA de butin. Chaleur : %s" % state.chaleur.statut()
+				if state.complice_recrute:
+					message_casse += " Complice présent : chaleur réduite."
+				_resultat("Casse", message_casse)
 		_:
 			state.quetes.completer("braquage")
 			state.reputation.ajuster("quartier", -5)
@@ -869,8 +981,8 @@ func _montrer_papiers() -> void:
 	_resultat("Barrage", str(resultat["message"]))
 
 
-func _voyager(destination: String, cout: int, minutes: int) -> void:
-	var resultat: Dictionary = state.voyager(cout, minutes)
+func _voyager(destination: String, cout: int, minutes: int, mode: String = "taxi") -> void:
+	var resultat: Dictionary = state.voyager(cout, minutes, mode)
 	if resultat["ok"]:
 		player.position = _position_lieu(destination)
 		_actualiser_ambiance()
@@ -954,3 +1066,10 @@ func _resultat(titre: String, texte: String) -> void:
 		{"id": "retour_lieu", "label": "Continuer"},
 		{"id": "fermer", "label": "Fermer"}
 	])
+
+
+func _exit_tree() -> void:
+	for player in [musique_player, ambiance_player, klaxon_player]:
+		if player:
+			player.stop()
+			player.stream = null

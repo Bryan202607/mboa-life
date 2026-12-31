@@ -90,6 +90,13 @@
       "description": "Fais une affaire rapide ou attends la bonne nuit au marché de nuit, avec un risque de perte.",
       "lieu": "marche_nuit",
       "recompense": "Gain ou perte selon le moment"
+    },
+    {
+      "id": "voiture",
+      "titre": "Ma première voiture",
+      "description": "Économise 50 000 FCFA et achète une voiture au concessionnaire pour voyager moins cher et plus vite.",
+      "lieu": "concessionnaire",
+      "recompense": "Voiture personnelle et trajets réduits"
     }
   ]
 }
