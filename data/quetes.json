@@ -76,6 +76,13 @@
       "description": "Passe une après-midi à la plage pour réduire le stress, avec un petit aléa de marée en pêchant.",
       "lieu": "plage",
       "recompense": "Stress réduit ou petite prise de poisson"
+    },
+    {
+      "id": "deuil",
+      "titre": "Funérailles express",
+      "description": "Participe à une cérémonie de deuil à la mairie : don, aide ou refus, avec des effets sur la solidarité du quartier.",
+      "lieu": "mairie",
+      "recompense": "Solidarité de quartier ou pression sociale"
     }
   ]
 }

@@ -43,6 +43,7 @@ var derniere_coiffure_jour: int = 0
 var derniere_lien_jour: int = 0
 var derniere_plage_jour: int = 0
 var tenue: String = "normale"
+var derniere_funerailles_jour: int = 0
 
 
 func _init() -> void:
@@ -401,6 +402,37 @@ func acheter_tenue() -> Dictionary:
 	return {"ok": true, "message": "Tenue chic achetée pour 1 000 FCFA."}
 
 
+func funerailles_express(choix: String) -> Dictionary:
+	if derniere_funerailles_jour == jour:
+		return {"ok": false, "message": "Tu as déjà participé à une cérémonie de deuil aujourd’hui."}
+	var message: String = ""
+	match choix:
+		"don":
+			if wallet.solde < 1000:
+				return {"ok": false, "message": "Solde insuffisant pour le don."}
+			wallet.solde -= 1000
+			reputation.ajuster("quartier", 5)
+			stress.ajouter(5)
+			message = "Don de 1 000 FCFA : quartier +5, stress +5."
+		"aide":
+			reputation.ajuster("quartier", 10)
+			stress.reduire(10)
+			message = "Tu as apporté ton aide : quartier +10, stress -10."
+		"refuser":
+			reputation.ajuster("quartier", -10)
+			stress.ajouter(5)
+			message = "Tu as refusé : quartier -10, stress +5."
+		_:
+			return {"ok": false, "message": "Choix de cérémonie inconnu."}
+	derniere_funerailles_jour = jour
+	if quetes.est_active("deuil"):
+		quetes.completer("deuil")
+	journal.append("Funérailles : " + choix)
+	message_emise.emit(message)
+	changed.emit()
+	return {"ok": true, "message": message}
+
+
 func notifier() -> void:
 	changed.emit()
 
@@ -439,7 +471,8 @@ func exporter() -> Dictionary:
 		"derniere_coiffure_jour": derniere_coiffure_jour,
 		"derniere_lien_jour": derniere_lien_jour,
 		"derniere_plage_jour": derniere_plage_jour,
-		"tenue": tenue
+		"tenue": tenue,
+		"derniere_funerailles_jour": derniere_funerailles_jour
 	}
 
 
@@ -476,4 +509,5 @@ func importer(data: Dictionary) -> void:
 	derniere_lien_jour = int(data.get("derniere_lien_jour", 0))
 	derniere_plage_jour = int(data.get("derniere_plage_jour", 0))
 	tenue = str(data.get("tenue", "normale"))
+	derniere_funerailles_jour = int(data.get("derniere_funerailles_jour", 0))
 	changed.emit()

@@ -358,6 +358,18 @@ func _menu_mairie() -> void:
 	options.append({"id": "mairie_sobre", "label": "Mariage sobre (1 000 FCFA)"})
 	options.append({"id": "mairie_fete", "label": "Grande fête (2 000 FCFA)"})
 	options.append({"id": "mairie_diaspora", "label": "Cérémonie diaspora (3 000 FCFA)"})
+	options.append({"id": "mairie_deuil", "label": "Participer à un deuil express"})
+	options.append({"id": "fermer", "label": "Fermer"})
+	_menu_lieu(lieu_courant, options)
+
+
+func _menu_deuil() -> void:
+	var options: Array = []
+	if not state.quetes.est_active("deuil") and not state.quetes.terminees.has("deuil"):
+		options.append({"id": "deuil_demarrer", "label": "Démarrer : funérailles express"})
+	options.append({"id": "deuil_don", "label": "Faire un don (1 000 FCFA)"})
+	options.append({"id": "deuil_aide", "label": "Apporter son aide à la communauté"})
+	options.append({"id": "deuil_refuser", "label": "Refuser poliment"})
 	options.append({"id": "fermer", "label": "Fermer"})
 	_menu_lieu(lieu_courant, options)
 
@@ -533,6 +545,16 @@ func _sur_choix(id: String) -> void:
 			_mariage("fete")
 		"mairie_diaspora":
 			_mariage("diaspora")
+		"mairie_deuil":
+			_menu_deuil()
+		"deuil_demarrer":
+			_demarrer_quete("deuil")
+		"deuil_don":
+			_funerailles("don")
+		"deuil_aide":
+			_funerailles("aide")
+		"deuil_refuser":
+			_funerailles("refuser")
 		"coiffeur_demarrer":
 			_demarrer_quete("coiffure")
 		"coiffeur_tenue":
@@ -787,6 +809,11 @@ func _aller_plage(choix: String) -> void:
 func _faire_lien(choix: String) -> void:
 	var resultat: Dictionary = state.faire_lien(choix)
 	_resultat("Zone de Lien", str(resultat["message"]))
+
+
+func _funerailles(choix: String) -> void:
+	var resultat: Dictionary = state.funerailles_express(choix)
+	_resultat("Mairie", str(resultat["message"]))
 
 
 func _mariage(choix: String) -> void:

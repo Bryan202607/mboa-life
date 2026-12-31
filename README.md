@@ -26,7 +26,7 @@ godot --path .
 - PNJ réactifs à l’heure, à la tenue, au solde et à l’ivresse, avec tenue chic achetable au salon.
 - Dialogues déformés aux paliers **Arrogant**, **Titubant** et **gueule de bois**.
 - Vignette visuelle pulsée dont l’intensité suit le taux d’alcool.
-- 11 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car, entraide, réveil bruyant, fétiche du marabout, mariage express, petit boulot de coiffure, faire le lien et souffler à la mer.
+- 12 quêtes : stage non payé, revente de poisson, tournée au maquis, coup du car, entraide, réveil bruyant, fétiche du marabout, mariage express, petit boulot de coiffure, faire le lien, souffler à la mer et funérailles express.
 - Machines à états : ivresse, solde/Mobile Money, réputation, chaleur policière et stress.
 - Transferts Mobile Money avec frais, coupures réseau et arnaques simulées.
 - Tontine rotative avec cotisations et gain, plus crédit boutique avec dette et remboursements.
@@ -36,6 +36,7 @@ godot --path .
 - Mairie avec mariages express et salon de coiffure avec petit boulot quotidien.
 - Zone de lien avec courtage informel : commission honnête ou risquée et gestion de la chaleur.
 - Plage avec après-midis calme et pêche avec aléa de marée.
+- Mairie avec funérailles express : don, aide communautaire ou refus, une fois par jour.
 - Papiers en règle obtenus après le stage, contrôle au barrage et transports en taxi jaune partagé payant.
 - Trou noir avec objets perdus, gueule de bois et rumeurs.
 - Délestage, nuit et pluie qui réduisent la vitesse du joueur.
@@ -93,6 +94,7 @@ docs/preview-ceremonie.png Aperçu de la mairie et du salon de coiffure
 docs/preview-lien.png     Aperçu de la zone de lien
 docs/preview-plage.png    Aperçu de la plage
 docs/preview-pnj.png      Aperçu des PNJ réactifs
+docs/preview-deuil.png    Aperçu des funérailles express
 ```
 
 ## Aperçu
@@ -122,6 +124,8 @@ docs/preview-pnj.png      Aperçu des PNJ réactifs
 ![Aperçu de la plage](docs/preview-plage.png)
 
 ![Aperçu des PNJ réactifs](docs/preview-pnj.png)
+
+![Aperçu des funérailles express](docs/preview-deuil.png)
 
 ## Limites du MVP
 

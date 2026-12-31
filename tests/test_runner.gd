@@ -26,6 +26,7 @@ func _executer() -> void:
 	_test_voie_grise()
 	_test_plage()
 	_test_pnj_et_tenue()
+	_test_funerailles()
 	_test_chaleur_et_stress()
 	_test_temps()
 	_test_quetes()
@@ -288,6 +289,26 @@ func _test_pnj_et_tenue() -> void:
 	var recharge = GameStateScript.new()
 	recharge.importer(data)
 	_verifier(recharge.tenue == "chic", "Sauvegarde de la tenue")
+
+
+func _test_funerailles() -> void:
+	var state = GameStateScript.new()
+	state.quetes.setup([{"id": "deuil", "titre": "Deuil"}])
+	state.quetes.demarrer("deuil")
+	var resultat: Dictionary = state.funerailles_express("don")
+	_verifier(resultat["ok"] and state.wallet.solde == 14000 and state.reputation.quartier == 5 and state.stress.niveau == 25 and state.quetes.statut("deuil") == "TERMINÉE", "Funérailles avec don")
+	resultat = state.funerailles_express("aide")
+	_verifier(not resultat["ok"], "Funérailles unique par jour")
+	state.jour = 2
+	resultat = state.funerailles_express("aide")
+	_verifier(resultat["ok"] and state.reputation.quartier == 15 and state.stress.niveau == 15, "Aide communautaire le jour suivant")
+	state.jour = 3
+	resultat = state.funerailles_express("refuser")
+	_verifier(resultat["ok"] and state.reputation.quartier == 5 and state.stress.niveau == 20, "Refus le jour suivant")
+	var data: Dictionary = state.exporter()
+	var recharge = GameStateScript.new()
+	recharge.importer(data)
+	_verifier(recharge.derniere_funerailles_jour == 3, "Sauvegarde des funérailles")
 
 
 func _test_chaleur_et_stress() -> void:
